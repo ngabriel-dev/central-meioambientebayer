@@ -14,7 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      collections: {
+        Row: {
+          collection_date: string
+          created_at: string
+          id: string
+          item_name: string
+          notes: string | null
+          period: Database["public"]["Enums"]["period_type"]
+          photo_urls: string[]
+          updated_at: string
+          user_id: string
+          weight_kg: number
+        }
+        Insert: {
+          collection_date?: string
+          created_at?: string
+          id?: string
+          item_name: string
+          notes?: string | null
+          period?: Database["public"]["Enums"]["period_type"]
+          photo_urls?: string[]
+          updated_at?: string
+          user_id: string
+          weight_kg?: number
+        }
+        Update: {
+          collection_date?: string
+          created_at?: string
+          id?: string
+          item_name?: string
+          notes?: string | null
+          period?: Database["public"]["Enums"]["period_type"]
+          photo_urls?: string[]
+          updated_at?: string
+          user_id?: string
+          weight_kg?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +61,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      period_type: "daily" | "weekly" | "monthly"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +188,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      period_type: ["daily", "weekly", "monthly"],
+    },
   },
 } as const

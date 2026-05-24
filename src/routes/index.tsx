@@ -1,26 +1,106 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { CollectionForm } from "@/components/CollectionForm";
+import { CollectionsList } from "@/components/CollectionsList";
+import { ExcelImport } from "@/components/ExcelImport";
+import { Reports } from "@/components/Reports";
+import { fetchCollections, type Collection } from "@/lib/collections";
+import { Scale, LogOut } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
   component: Index,
+  head: () => ({
+    meta: [
+      { title: "Registro de Coletas — pesos diários, semanais e mensais" },
+      { name: "description", content: "Registre coletas com peso, fotos e gere relatórios em Excel." },
+    ],
+  }),
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+function Index() {
+  const navigate = useNavigate();
+  const [ready, setReady] = useState(false);
+  const [authed, setAuthed] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+  const [items, setItems] = useState<Collection[]>([]);
+
+  const reload = useCallback(async () => {
+    try {
+      setItems(await fetchCollections());
+    } catch (e: any) {
+      toast.error(e.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setAuthed(!!session);
+      setEmail(session?.user?.email ?? null);
+    });
+    supabase.auth.getSession().then(({ data }) => {
+      setAuthed(!!data.session);
+      setEmail(data.session?.user?.email ?? null);
+      setReady(true);
+      if (data.session) reload();
+      else navigate({ to: "/auth" });
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate, reload]);
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/auth" });
+  }
+
+  if (!ready) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Carregando...</div>;
+  if (!authed) return null;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <header className="border-b bg-card">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary text-primary-foreground">
+              <Scale className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="font-semibold">Registro de Coletas</h1>
+              <p className="text-xs text-muted-foreground">{email}</p>
+            </div>
+          </div>
+          <Button variant="ghost" size="sm" onClick={signOut}>
+            <LogOut className="w-4 h-4 mr-2" /> Sair
+          </Button>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 py-6">
+        <Tabs defaultValue="registros">
+          <TabsList className="mb-4">
+            <TabsTrigger value="registros">Registros</TabsTrigger>
+            <TabsTrigger value="importar">Importar Excel</TabsTrigger>
+            <TabsTrigger value="relatorios">Relatórios</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="registros" className="space-y-4">
+            <CollectionForm onCreated={reload} />
+            <CollectionsList items={items} onChange={reload} />
+          </TabsContent>
+
+          <TabsContent value="importar">
+            <ExcelImport onImported={reload} />
+          </TabsContent>
+
+          <TabsContent value="relatorios">
+            <Reports items={items} />
+          </TabsContent>
+        </Tabs>
+      </main>
     </div>
   );
-}
-
-function Index() {
-  return <PlaceholderIndex />;
 }

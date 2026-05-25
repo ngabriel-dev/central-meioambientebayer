@@ -9,8 +9,10 @@ import { CollectionsList } from "@/components/CollectionsList";
 import { ExcelImport } from "@/components/ExcelImport";
 import { Reports } from "@/components/Reports";
 import { fetchCollections, type Collection } from "@/lib/collections";
-import { Scale, LogOut } from "lucide-react";
+import { Scale, LogOut, ShieldCheck, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { useRole } from "@/hooks/use-role";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -28,6 +30,7 @@ function Index() {
   const [authed, setAuthed] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [items, setItems] = useState<Collection[]>([]);
+  const { isAdmin, loading: roleLoading } = useRole();
 
   const reload = useCallback(async () => {
     try {
@@ -70,7 +73,15 @@ function Index() {
             </div>
             <div>
               <h1 className="font-semibold">Registro de Coletas</h1>
-              <p className="text-xs text-muted-foreground">{email}</p>
+              <div className="flex items-center gap-2">
+                <p className="text-xs text-muted-foreground">{email}</p>
+                {!roleLoading && (
+                  <Badge variant={isAdmin ? "default" : "secondary"} className="text-[10px] gap-1">
+                    {isAdmin ? <ShieldCheck className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                    {isAdmin ? "Admin" : "Visualizador"}
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
           <Button variant="ghost" size="sm" onClick={signOut}>
@@ -83,18 +94,20 @@ function Index() {
         <Tabs defaultValue="registros">
           <TabsList className="mb-4">
             <TabsTrigger value="registros">Registros</TabsTrigger>
-            <TabsTrigger value="importar">Importar Excel</TabsTrigger>
+            {isAdmin && <TabsTrigger value="importar">Importar Excel</TabsTrigger>}
             <TabsTrigger value="relatorios">Relatórios</TabsTrigger>
           </TabsList>
 
           <TabsContent value="registros" className="space-y-4">
-            <CollectionForm onCreated={reload} />
-            <CollectionsList items={items} onChange={reload} />
+            {isAdmin && <CollectionForm onCreated={reload} />}
+            <CollectionsList items={items} onChange={reload} canDelete={isAdmin} />
           </TabsContent>
 
-          <TabsContent value="importar">
-            <ExcelImport onImported={reload} />
-          </TabsContent>
+          {isAdmin && (
+            <TabsContent value="importar">
+              <ExcelImport onImported={reload} />
+            </TabsContent>
+          )}
 
           <TabsContent value="relatorios">
             <Reports items={items} />

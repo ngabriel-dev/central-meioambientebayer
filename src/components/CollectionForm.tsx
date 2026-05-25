@@ -8,10 +8,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { uploadPhotos, type Period } from "@/lib/collections";
+import { ITEM_CATEGORIES } from "@/lib/item-categories";
 import { Camera, Plus } from "lucide-react";
 
 export function CollectionForm({ onCreated }: { onCreated: () => void }) {
-  const [itemName, setItemName] = useState("");
+  const [itemName, setItemName] = useState<string>(ITEM_CATEGORIES[0]);
+  const [customItem, setCustomItem] = useState("");
+  const isOther = itemName === "__other__";
   const [weight, setWeight] = useState("");
   const [period, setPeriod] = useState<Period>("daily");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
@@ -25,10 +28,12 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
     try {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) throw new Error("Não autenticado");
+      const finalItem = isOther ? customItem.trim() : itemName;
+      if (!finalItem) throw new Error("Informe o item");
       const photo_urls = files.length ? await uploadPhotos(u.user.id, files) : [];
       const { error } = await supabase.from("collections").insert({
         user_id: u.user.id,
-        item_name: itemName,
+        item_name: finalItem,
         weight_kg: parseFloat(weight) || 0,
         period,
         collection_date: date,
@@ -37,7 +42,7 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
       });
       if (error) throw error;
       toast.success("Registro adicionado!");
-      setItemName(""); setWeight(""); setNotes(""); setFiles([]);
+      setItemName(ITEM_CATEGORIES[0]); setCustomItem(""); setWeight(""); setNotes(""); setFiles([]);
       onCreated();
     } catch (err: any) {
       toast.error(err.message);
@@ -54,7 +59,24 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
       <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
           <Label>Item coletado</Label>
-          <Input value={itemName} onChange={(e) => setItemName(e.target.value)} required placeholder="Ex: Papelão, Plástico..." />
+          <Select value={itemName} onValueChange={setItemName}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {ITEM_CATEGORIES.map((c) => (
+                <SelectItem key={c} value={c}>{c}</SelectItem>
+              ))}
+              <SelectItem value="__other__">Outro...</SelectItem>
+            </SelectContent>
+          </Select>
+          {isOther && (
+            <Input
+              className="mt-2"
+              value={customItem}
+              onChange={(e) => setCustomItem(e.target.value)}
+              placeholder="Digite o nome do item"
+              required
+            />
+          )}
         </div>
         <div>
           <Label>Peso (kg)</Label>

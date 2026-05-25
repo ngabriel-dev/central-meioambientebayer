@@ -15,15 +15,22 @@ export function Reports({ items }: { items: Collection[] }) {
   const [period, setPeriod] = useState<Period>("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [itemFilter, setItemFilter] = useState<string>("all");
+
+  const allItems = useMemo(
+    () => Array.from(new Set(items.map((c) => c.item_name))).sort(),
+    [items]
+  );
 
   const filtered = useMemo(() => {
     return items.filter((c) => {
       if (period !== "all" && c.period !== period) return false;
       if (from && c.collection_date < from) return false;
       if (to && c.collection_date > to) return false;
+      if (itemFilter !== "all" && c.item_name !== itemFilter) return false;
       return true;
     });
-  }, [items, period, from, to]);
+  }, [items, period, from, to, itemFilter]);
 
   const total = filtered.reduce((s, c) => s + Number(c.weight_kg), 0);
 
@@ -65,7 +72,7 @@ export function Reports({ items }: { items: Collection[] }) {
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
           <BarChart3 className="w-5 h-5 text-primary" /> Filtros do relatório
         </h3>
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-5">
           <div>
             <Label>Período</Label>
             <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>
@@ -75,6 +82,18 @@ export function Reports({ items }: { items: Collection[] }) {
                 <SelectItem value="daily">Diário</SelectItem>
                 <SelectItem value="weekly">Semanal</SelectItem>
                 <SelectItem value="monthly">Mensal</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Item</Label>
+            <Select value={itemFilter} onValueChange={setItemFilter}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                {allItems.map((n) => (
+                  <SelectItem key={n} value={n}>{n}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

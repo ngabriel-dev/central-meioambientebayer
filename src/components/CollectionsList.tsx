@@ -32,7 +32,7 @@ function PhotoThumbs({ paths }: { paths: string[] }) {
   );
 }
 
-export function CollectionsList({ items, onChange }: { items: Collection[]; onChange: () => void }) {
+export function CollectionsList({ items, onChange, canDelete = true }: { items: Collection[]; onChange: () => void; canDelete?: boolean }) {
   async function handleDelete(c: Collection) {
     if (!confirm("Excluir este registro?")) return;
     try {
@@ -71,9 +71,11 @@ export function CollectionsList({ items, onChange }: { items: Collection[]; onCh
             )}
             <PhotoThumbs paths={c.photo_urls} />
           </div>
-          <Button variant="ghost" size="icon" onClick={() => handleDelete(c)}>
-            <Trash2 className="w-4 h-4 text-destructive" />
-          </Button>
+          {canDelete && (
+            <Button variant="ghost" size="icon" onClick={() => handleDelete(c)}>
+              <Trash2 className="w-4 h-4 text-destructive" />
+            </Button>
+          )}
         </Card>
       ))}
     </div>

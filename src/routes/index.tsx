@@ -9,6 +9,7 @@ import { CollectionsList } from "@/components/CollectionsList";
 import { ExcelImport } from "@/components/ExcelImport";
 import { Reports } from "@/components/Reports";
 import { Dashboards } from "@/components/Dashboards";
+import { ExcelReport } from "@/components/ExcelReport";
 import { fetchCollections, type Collection } from "@/lib/collections";
 import { Scale, LogOut, ShieldCheck, Eye } from "lucide-react";
 import { toast } from "sonner";
@@ -98,6 +99,7 @@ function Index() {
             {isAdmin && <TabsTrigger value="importar">Importar Excel</TabsTrigger>}
             <TabsTrigger value="dashboards">Dashboards</TabsTrigger>
             <TabsTrigger value="relatorios">Relatórios</TabsTrigger>
+            <TabsTrigger value="excel-report">Relatório Excel</TabsTrigger>
           </TabsList>
 
           <TabsContent value="registros" className="space-y-4">
@@ -117,6 +119,10 @@ function Index() {
 
           <TabsContent value="dashboards">
             <Dashboards items={items} />
+          </TabsContent>
+
+          <TabsContent value="excel-report">
+            <ExcelReport />
           </TabsContent>
         </Tabs>
       </main>

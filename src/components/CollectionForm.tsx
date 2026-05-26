@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { uploadPhotos, type Period } from "@/lib/collections";
 import { ITEM_CATEGORIES } from "@/lib/item-categories";
-import { Camera, Plus } from "lucide-react";
+import { Camera, Plus, X } from "lucide-react";
 
 export function CollectionForm({ onCreated }: { onCreated: () => void }) {
   const [itemName, setItemName] = useState<string>(ITEM_CATEGORIES[0]);
@@ -21,6 +21,17 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
   const [notes, setNotes] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
+
+  function addFiles(newOnes: File[]) {
+    setFiles((prev) => {
+      const map = new Map(prev.map((f) => [`${f.name}-${f.size}`, f]));
+      newOnes.forEach((f) => map.set(`${f.name}-${f.size}`, f));
+      return Array.from(map.values());
+    });
+  }
+  function removeFile(idx: number) {
+    setFiles((prev) => prev.filter((_, i) => i !== idx));
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -97,9 +108,35 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
           <Label>Data</Label>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         </div>
-        <div>
-          <Label className="flex items-center gap-2"><Camera className="w-4 h-4" /> Fotos</Label>
-          <Input type="file" accept="image/*" multiple onChange={(e) => setFiles(Array.from(e.target.files || []))} />
+        <div className="md:col-span-2">
+          <Label className="flex items-center gap-2"><Camera className="w-4 h-4" /> Fotos ({files.length})</Label>
+          <Input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => {
+              addFiles(Array.from(e.target.files || []));
+              e.target.value = "";
+            }}
+          />
+          <p className="text-xs text-muted-foreground mt-1">Você pode adicionar várias fotos. Selecione novamente para acrescentar mais.</p>
+          {files.length > 0 && (
+            <div className="grid grid-cols-4 md:grid-cols-6 gap-2 mt-2">
+              {files.map((f, i) => (
+                <div key={i} className="relative group">
+                  <img src={URL.createObjectURL(f)} alt={f.name} className="w-full aspect-square object-cover rounded border" />
+                  <button
+                    type="button"
+                    onClick={() => removeFile(i)}
+                    className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-90"
+                    aria-label="Remover"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div className="md:col-span-2">
           <Label>Observações</Label>

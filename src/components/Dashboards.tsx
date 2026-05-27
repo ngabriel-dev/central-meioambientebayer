@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { LayoutDashboard, Image as ImageIcon } from "lucide-react";
+import { LayoutDashboard, Image as ImageIcon, Download } from "lucide-react";
 import { type Collection, getSignedUrl } from "@/lib/collections";
 import { ITEM_CATEGORIES } from "@/lib/item-categories";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
+import * as XLSX from "xlsx";
+import { toast } from "sonner";
 
 function groupByKey<T>(arr: T[], keyFn: (x: T) => string) {
   const m = new Map<string, number>();
@@ -58,8 +62,18 @@ export function Dashboards({ items }: { items: Collection[] }) {
   }, [items]);
 
   const [selected, setSelected] = useState<string>(availableItems[0] || ITEM_CATEGORIES[0]);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
 
-  const itemData = useMemo(() => items.filter((c) => c.item_name === selected), [items, selected]);
+  const itemData = useMemo(
+    () => items.filter((c) => {
+      if (c.item_name !== selected) return false;
+      if (from && c.collection_date < from) return false;
+      if (to && c.collection_date > to) return false;
+      return true;
+    }),
+    [items, selected, from, to]
+  );
 
   const total = itemData.reduce((s, c) => s + Number(c.weight_kg), 0);
   const records = itemData.length;
@@ -81,23 +95,74 @@ export function Dashboards({ items }: { items: Collection[] }) {
 
   const allPhotos = useMemo(() => itemData.flatMap((c) => c.photo_urls || []), [itemData]);
 
+  function downloadReport() {
+    if (!itemData.length) {
+      toast.error("Nenhum registro no período selecionado.");
+      return;
+    }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(itemData.map((c) => ({
+      Data: c.collection_date,
+      Item: c.item_name,
+      "Peso (kg)": Number(c.weight_kg),
+      Periodo: c.period,
+      Observacoes: c.notes || "",
+      Fotos: (c.photo_urls || []).length,
+    }))), "Registros");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(daily.map((r) => ({ Dia: r.key, "Total (kg)": r.kg }))), "Diário");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(weekly.map((r) => ({ Semana: r.key, "Total (kg)": r.kg }))), "Semanal");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(monthly.map((r) => ({ Mes: r.key, "Total (kg)": r.kg }))), "Mensal");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{
+      Item: selected,
+      "Período de": from || itemData[itemData.length - 1]?.collection_date || "",
+      "Período até": to || itemData[0]?.collection_date || "",
+      Registros: records,
+      "Peso total (kg)": Number(total.toFixed(3)),
+      "Média por coleta (kg)": Number(avg.toFixed(3)),
+    }]), "Resumo");
+    const safe = selected.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+    XLSX.writeFile(wb, `dashboard-${safe}-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    toast.success("Relatório exportado.");
+  }
+
   return (
     <div className="grid gap-4">
       <Card className="p-6" style={{ boxShadow: "var(--shadow-soft)" }}>
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
           <LayoutDashboard className="w-5 h-5 text-primary" /> Dashboard por item
         </h3>
-        <div className="max-w-sm">
-          <Label>Selecione o item</Label>
-          <Select value={selected} onValueChange={setSelected}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {availableItems.map((n) => (
-                <SelectItem key={n} value={n}>{n}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="grid gap-3 md:grid-cols-4">
+          <div>
+            <Label>Item</Label>
+            <Select value={selected} onValueChange={setSelected}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {availableItems.map((n) => (
+                  <SelectItem key={n} value={n}>{n}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>De</Label>
+            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </div>
+          <div>
+            <Label>Até</Label>
+            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          </div>
+          <div className="flex items-end">
+            <Button onClick={downloadReport} className="w-full">
+              <Download className="w-4 h-4 mr-2" /> Baixar relatório
+            </Button>
+          </div>
         </div>
+        {(from || to) && (
+          <p className="text-xs text-muted-foreground mt-2">
+            Filtro ativo: {from || "início"} até {to || "hoje"} •{" "}
+            <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>limpar</button>
+          </p>
+        )}
       </Card>
 
       <div className="grid gap-4 md:grid-cols-4">

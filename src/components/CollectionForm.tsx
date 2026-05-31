@@ -16,6 +16,7 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
   const [customItem, setCustomItem] = useState("");
   const isOther = itemName === "__other__";
   const [weight, setWeight] = useState("");
+  const [unit, setUnit] = useState<"kg" | "g">("kg");
   const [period, setPeriod] = useState<Period>("daily");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState("");
@@ -41,11 +42,13 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
       if (!u.user) throw new Error("Não autenticado");
       const finalItem = isOther ? customItem.trim() : itemName;
       if (!finalItem) throw new Error("Informe o item");
+      const rawWeight = parseFloat(String(weight).replace(",", ".")) || 0;
+      const weightKg = unit === "g" ? rawWeight / 1000 : rawWeight;
       const photo_urls = files.length ? await uploadPhotos(u.user.id, files) : [];
       const { error } = await supabase.from("collections").insert({
         user_id: u.user.id,
         item_name: finalItem,
-        weight_kg: parseFloat(weight) || 0,
+        weight_kg: Number(weightKg.toFixed(3)),
         period,
         collection_date: date,
         notes: notes || null,
@@ -90,8 +93,31 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
           )}
         </div>
         <div>
-          <Label>Peso (kg)</Label>
-          <Input type="number" step="0.001" min="0" value={weight} onChange={(e) => setWeight(e.target.value)} required />
+          <Label>Peso</Label>
+          <div className="flex gap-2">
+            <Input
+              type="number"
+              step={unit === "kg" ? "0.001" : "1"}
+              min="0"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+              required
+              className="flex-1"
+              placeholder={unit === "kg" ? "Ex: 1.250" : "Ex: 1250"}
+            />
+            <Select value={unit} onValueChange={(v) => setUnit(v as "kg" | "g")}>
+              <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="kg">kg</SelectItem>
+                <SelectItem value="g">g</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {weight && unit === "g" && (
+            <p className="text-xs text-muted-foreground mt-1">
+              = {((parseFloat(String(weight).replace(",", ".")) || 0) / 1000).toFixed(3)} kg
+            </p>
+          )}
         </div>
         <div>
           <Label>Período</Label>

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { LayoutDashboard, Image as ImageIcon, Download } from "lucide-react";
 import { type Collection, getSignedUrl } from "@/lib/collections";
 import { ITEM_CATEGORIES } from "@/lib/item-categories";
+import { formatWeight } from "@/lib/format-weight";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import * as XLSX from "xlsx";
@@ -168,7 +169,7 @@ export function Dashboards({ items }: { items: Collection[] }) {
       <div className="grid gap-4 md:grid-cols-4">
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Peso total</p>
-          <p className="text-2xl font-bold text-primary">{total.toFixed(3)} kg</p>
+          <p className="text-2xl font-bold text-primary">{formatWeight(total)}</p>
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Registros</p>
@@ -176,7 +177,7 @@ export function Dashboards({ items }: { items: Collection[] }) {
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Média por coleta</p>
-          <p className="text-2xl font-bold">{avg.toFixed(3)} kg</p>
+          <p className="text-2xl font-bold">{formatWeight(avg)}</p>
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Última coleta</p>

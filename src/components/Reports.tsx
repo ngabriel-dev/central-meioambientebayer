@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Download, BarChart3 } from "lucide-react";
 import { type Collection } from "@/lib/collections";
+import { formatWeight } from "@/lib/format-weight";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
 type Period = "daily" | "weekly" | "monthly" | "all";
@@ -120,7 +121,7 @@ export function Reports({ items }: { items: Collection[] }) {
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Peso total</p>
-          <p className="text-3xl font-bold text-primary">{total.toFixed(3)} kg</p>
+          <p className="text-3xl font-bold text-primary">{formatWeight(total)}</p>
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Itens diferentes</p>

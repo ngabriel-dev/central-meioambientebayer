@@ -6,6 +6,7 @@ import { Trash2, Image as ImageIcon } from "lucide-react";
 import { type Collection, deleteCollection, getSignedUrl } from "@/lib/collections";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
+import { formatWeight } from "@/lib/format-weight";
 
 const periodLabel = { daily: "Diário", weekly: "Semanal", monthly: "Mensal" } as const;
 
@@ -62,7 +63,7 @@ export function CollectionsList({ items, onChange, canDelete = true }: { items: 
                 {new Date(c.collection_date).toLocaleDateString("pt-BR")}
               </span>
             </div>
-            <p className="text-2xl font-bold text-primary mt-1">{Number(c.weight_kg).toFixed(3)} kg</p>
+            <p className="text-2xl font-bold text-primary mt-1">{formatWeight(Number(c.weight_kg))}</p>
             {c.notes && <p className="text-sm text-muted-foreground mt-1">{c.notes}</p>}
             {c.photo_urls.length > 0 && (
               <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">

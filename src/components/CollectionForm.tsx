@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,11 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // Create object URLs once per file, revoke on unmount/change — avoids re-creating
+  // (and leaking) blob URLs on every keystroke, which causes input lag with photos attached.
+  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
+  useEffect(() => () => { previews.forEach((u) => URL.revokeObjectURL(u)); }, [previews]);
+
   function addFiles(newOnes: File[]) {
     setFiles((prev) => {
       const map = new Map(prev.map((f) => [`${f.name}-${f.size}`, f]));
@@ -44,23 +49,31 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
       if (!finalItem) throw new Error("Informe o item");
       const rawWeight = parseFloat(String(weight).replace(",", ".")) || 0;
       const weightKg = unit === "g" ? rawWeight / 1000 : rawWeight;
-      const photo_urls = files.length ? await uploadPhotos(u.user.id, files) : [];
-      const { error } = await supabase.from("collections").insert({
-        user_id: u.user.id,
-        item_name: finalItem,
-        weight_kg: Number(weightKg.toFixed(3)),
-        period,
-        collection_date: date,
-        notes: notes || null,
-        photo_urls,
-      });
-      if (error) throw error;
-      toast.success("Registro adicionado!");
+      const pendingFiles = files;
+      // Reset form immediately so the user can keep registering without waiting on upload
       setItemName(ITEM_CATEGORIES[0]); setCustomItem(""); setWeight(""); setNotes(""); setFiles([]);
-      onCreated();
+      setLoading(false);
+      const tId = toast.loading(pendingFiles.length ? "Enviando fotos..." : "Salvando...");
+      try {
+        const photo_urls = pendingFiles.length ? await uploadPhotos(u.user.id, pendingFiles) : [];
+        const { error } = await supabase.from("collections").insert({
+          user_id: u.user.id,
+          item_name: finalItem,
+          weight_kg: Number(weightKg.toFixed(3)),
+          period,
+          collection_date: date,
+          notes: notes || null,
+          photo_urls,
+        });
+        if (error) throw error;
+        toast.success("Registro adicionado!", { id: tId });
+        onCreated();
+      } catch (err: any) {
+        toast.error(err.message, { id: tId });
+      }
+      return;
     } catch (err: any) {
       toast.error(err.message);
-    } finally {
       setLoading(false);
     }
   }
@@ -150,7 +163,7 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
             <div className="grid grid-cols-4 md:grid-cols-6 gap-2 mt-2">
               {files.map((f, i) => (
                 <div key={i} className="relative group">
-                  <img src={URL.createObjectURL(f)} alt={f.name} className="w-full aspect-square object-cover rounded border" />
+                  <img src={previews[i]} alt={f.name} loading="lazy" decoding="async" className="w-full aspect-square object-cover rounded border" />
                   <button
                     type="button"
                     onClick={() => removeFile(i)}

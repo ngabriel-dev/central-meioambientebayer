@@ -26,15 +26,36 @@ export async function fetchCollections(): Promise<Collection[]> {
 }
 
 export async function uploadPhotos(userId: string, files: File[]): Promise<string[]> {
-  const urls: string[] = [];
-  for (const f of files) {
-    const ext = f.name.split(".").pop() || "jpg";
+  // Compress + upload in parallel for much faster mobile uploads
+  const tasks = files.map(async (f) => {
+    const compressed = await compressImage(f).catch(() => f);
+    const ext = (compressed.type.split("/")[1] || "jpg").split("+")[0];
     const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-    const { error } = await supabase.storage.from("collection-photos").upload(path, f);
+    const { error } = await supabase.storage
+      .from("collection-photos")
+      .upload(path, compressed, { contentType: compressed.type, cacheControl: "3600" });
     if (error) throw error;
-    urls.push(path);
-  }
-  return urls;
+    return path;
+  });
+  return Promise.all(tasks);
+}
+
+async function compressImage(file: File, maxDim = 1600, quality = 0.82): Promise<File> {
+  if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) return file;
+  const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+  const w = Math.round(bitmap.width * scale);
+  const h = Math.round(bitmap.height * scale);
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return file;
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  bitmap.close?.();
+  const blob: Blob | null = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
+  if (!blob || blob.size >= file.size) return file;
+  return new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" });
 }
 
 export async function getSignedUrl(path: string): Promise<string> {

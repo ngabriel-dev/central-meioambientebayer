@@ -8,7 +8,8 @@ export const ITEM_CATEGORIES = [
   "Tampas de garrafas",
   "Eletrônicos",
   "Adubo",
-  "Lixo comum",
+  "Coleta Restaurante",
+  "Lixo Orgânico",
 ] as const;
 
 export type ItemCategory = (typeof ITEM_CATEGORIES)[number];

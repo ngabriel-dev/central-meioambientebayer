@@ -53,6 +53,45 @@ export type Database = {
         }
         Relationships: []
       }
+      effluent_readings: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          photo_urls: string[]
+          point_number: number
+          reading_date: string
+          tank: Database["public"]["Enums"]["effluent_tank"]
+          updated_at: string
+          user_id: string
+          volume_m3: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          photo_urls?: string[]
+          point_number: number
+          reading_date?: string
+          tank: Database["public"]["Enums"]["effluent_tank"]
+          updated_at?: string
+          user_id: string
+          volume_m3?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          photo_urls?: string[]
+          point_number?: number
+          reading_date?: string
+          tank?: Database["public"]["Enums"]["effluent_tank"]
+          updated_at?: string
+          user_id?: string
+          volume_m3?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -89,6 +128,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "viewer"
+      effluent_tank: "B5" | "B6"
       period_type: "daily" | "weekly" | "monthly"
     }
     CompositeTypes: {
@@ -218,6 +258,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "viewer"],
+      effluent_tank: ["B5", "B6"],
       period_type: ["daily", "weekly", "monthly"],
     },
   },

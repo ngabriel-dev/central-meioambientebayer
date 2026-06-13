@@ -10,6 +10,7 @@ import { ExcelImport } from "@/components/ExcelImport";
 import { Reports } from "@/components/Reports";
 import { Dashboards } from "@/components/Dashboards";
 import { ExcelReport } from "@/components/ExcelReport";
+import { EffluentTab } from "@/components/EffluentTab";
 import { fetchCollections, type Collection } from "@/lib/collections";
 import { Scale, LogOut, ShieldCheck, Eye } from "lucide-react";
 import { toast } from "sonner";
@@ -96,6 +97,7 @@ function Index() {
         <Tabs defaultValue="registros">
           <TabsList className="mb-4">
             <TabsTrigger value="registros">Registros</TabsTrigger>
+            <TabsTrigger value="efluente">Efluente</TabsTrigger>
             {isAdmin && <TabsTrigger value="importar">Importar Excel</TabsTrigger>}
             <TabsTrigger value="dashboards">Dashboards</TabsTrigger>
             <TabsTrigger value="relatorios">Relatórios</TabsTrigger>
@@ -105,6 +107,10 @@ function Index() {
           <TabsContent value="registros" className="space-y-4">
             {isAdmin && <CollectionForm onCreated={reload} />}
             <CollectionsList items={items} onChange={reload} canDelete={isAdmin} />
+          </TabsContent>
+
+          <TabsContent value="efluente">
+            <EffluentTab canEdit={isAdmin} />
           </TabsContent>
 
           {isAdmin && (

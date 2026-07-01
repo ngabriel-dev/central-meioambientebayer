@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { FileSpreadsheet, Download, BarChart3 } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, PieChart, Pie, Cell } from "recharts";
 import { toast } from "sonner";
+import { formatWeight } from "@/lib/format-weight";
 
 type Row = {
   collection_date: string;
@@ -168,7 +169,7 @@ export function ExcelReport() {
             </Card>
             <Card className="p-4">
               <p className="text-sm text-muted-foreground">Peso total</p>
-              <p className="text-3xl font-bold text-primary">{total.toFixed(3)} kg</p>
+              <p className="text-3xl font-bold text-primary">{formatWeight(total)}</p>
             </Card>
             <Card className="p-4">
               <p className="text-sm text-muted-foreground">Itens diferentes</p>

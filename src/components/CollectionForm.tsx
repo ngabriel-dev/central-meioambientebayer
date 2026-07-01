@@ -18,7 +18,12 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
   const [weight, setWeight] = useState("");
   const [unit, setUnit] = useState<"kg" | "g">("kg");
   const [period, setPeriod] = useState<Period>("daily");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  // Local date (America/Sao_Paulo etc.), avoids UTC shifting the day at night
+  const [date, setDate] = useState(() => {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+  });
   const [notes, setNotes] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);

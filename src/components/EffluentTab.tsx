@@ -111,7 +111,7 @@ function EffluentForm({ onCreated }: { onCreated: () => void }) {
       <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
         <Droplets className="w-5 h-5" style={{ color: "#7B4A2D" }} /> Nova leitura — Efluente (linha marrom)
       </h3>
-      <p className="text-xs text-muted-foreground mb-4">Tanques B5 e B6 · 16 pontos cada (2 em 2, até 32) · 32 pontos no total</p>
+      <p className="text-xs text-muted-foreground mb-4">Tanques B5 e B6 · 16 pontos cada (1 a 16) · 32 pontos no total</p>
       <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
         <div>
           <Label>Tanque</Label>

@@ -40,7 +40,7 @@ export async function uploadPhotos(userId: string, files: File[]): Promise<strin
   return Promise.all(tasks);
 }
 
-async function compressImage(file: File, maxDim = 1280, quality = 0.7): Promise<File> {
+async function compressImage(file: File, maxDim = 1024, quality = 0.55): Promise<File> {
   if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) return file;

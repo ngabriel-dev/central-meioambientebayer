@@ -1,0 +1,1 @@
+UPDATE public.collections SET item_name = 'Coleta Restaurante' WHERE item_name = 'Lixo comum';

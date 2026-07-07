@@ -11,6 +11,7 @@ import { Reports } from "@/components/Reports";
 import { Dashboards } from "@/components/Dashboards";
 import { ExcelReport } from "@/components/ExcelReport";
 import { EffluentTab } from "@/components/EffluentTab";
+import { Settings } from "@/components/Settings";
 import { fetchCollections, type Collection } from "@/lib/collections";
 import { Scale, LogOut, ShieldCheck, Eye } from "lucide-react";
 import { toast } from "sonner";
@@ -102,6 +103,7 @@ function Index() {
             <TabsTrigger value="dashboards">Dashboards</TabsTrigger>
             <TabsTrigger value="relatorios">Relatórios</TabsTrigger>
             <TabsTrigger value="excel-report">Relatório Excel</TabsTrigger>
+            {isAdmin && <TabsTrigger value="config">Configurações</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="registros" className="space-y-4">
@@ -130,6 +132,12 @@ function Index() {
           <TabsContent value="excel-report">
             <ExcelReport />
           </TabsContent>
+
+          {isAdmin && (
+            <TabsContent value="config">
+              <Settings />
+            </TabsContent>
+          )}
         </Tabs>
       </main>
     </div>

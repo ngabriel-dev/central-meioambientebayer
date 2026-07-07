@@ -124,6 +124,11 @@ export function Dashboards({ items }: { items: Collection[] }) {
       Registros: records,
       "Peso total (kg)": Number(total.toFixed(3)),
       "Média por coleta (kg)": Number(avg.toFixed(3)),
+      ...(showAdubo ? {
+        "Adubo total estimado (kg)": Number(totalAdubo.toFixed(3)),
+        "Adubo médio por coleta (kg)": Number(avgAdubo.toFixed(3)),
+        "Fator de conversão": `${(ADUBO_RATIO * 100).toFixed(1)}% (50 kg → 27,2 kg)`,
+      } : {}),
     }]), "Resumo");
     const safe = selected.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
     XLSX.writeFile(wb, `dashboard-${safe}-${new Date().toISOString().slice(0, 10)}.xlsx`);

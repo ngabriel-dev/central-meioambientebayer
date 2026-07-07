@@ -7,6 +7,7 @@ import { type Collection, deleteCollection, getSignedUrl } from "@/lib/collectio
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import { formatWeight } from "@/lib/format-weight";
+import { computeAdubo, isOrganico } from "@/lib/adubo";
 
 const periodLabel = { daily: "Diário", weekly: "Semanal", monthly: "Mensal" } as const;
 
@@ -64,6 +65,11 @@ export function CollectionsList({ items, onChange, canDelete = true }: { items: 
               </span>
             </div>
             <p className="text-2xl font-bold text-primary mt-1">{formatWeight(Number(c.weight_kg))}</p>
+            {isOrganico(c.item_name) && (
+              <p className="text-xs mt-0.5" style={{ color: "#7B4A2D" }}>
+                🌱 Adubo estimado: <span className="font-semibold">{formatWeight(computeAdubo(c.item_name, Number(c.weight_kg)))}</span>
+              </p>
+            )}
             {c.notes && <p className="text-sm text-muted-foreground mt-1">{c.notes}</p>}
             {c.photo_urls.length > 0 && (
               <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">

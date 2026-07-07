@@ -9,7 +9,7 @@ import { LayoutDashboard, Image as ImageIcon, Download } from "lucide-react";
 import { type Collection, getSignedUrl } from "@/lib/collections";
 import { ITEM_CATEGORIES } from "@/lib/item-categories";
 import { formatWeight } from "@/lib/format-weight";
-import { ADUBO_RATIO, isOrganico } from "@/lib/adubo";
+import { isOrganico, useAduboRatio } from "@/lib/adubo";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import * as XLSX from "xlsx";
@@ -57,6 +57,7 @@ function PhotoGallery({ paths }: { paths: string[] }) {
 }
 
 export function Dashboards({ items }: { items: Collection[] }) {
+  const { ratio: ADUBO_RATIO } = useAduboRatio();
   const availableItems = useMemo(() => {
     const set = new Set<string>(ITEM_CATEGORIES);
     items.forEach((c) => set.add(c.item_name));

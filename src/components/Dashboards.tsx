@@ -9,6 +9,7 @@ import { LayoutDashboard, Image as ImageIcon, Download } from "lucide-react";
 import { type Collection, getSignedUrl } from "@/lib/collections";
 import { ITEM_CATEGORIES } from "@/lib/item-categories";
 import { formatWeight } from "@/lib/format-weight";
+import { ADUBO_RATIO, isOrganico } from "@/lib/adubo";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import * as XLSX from "xlsx";
@@ -80,6 +81,9 @@ export function Dashboards({ items }: { items: Collection[] }) {
   const records = itemData.length;
   const avg = records ? total / records : 0;
   const lastDate = itemData[0]?.collection_date;
+  const showAdubo = isOrganico(selected);
+  const totalAdubo = total * ADUBO_RATIO;
+  const avgAdubo = avg * ADUBO_RATIO;
 
   const daily = useMemo(
     () => groupByKey(itemData, (c) => c.collection_date).sort((a, b) => a.key.localeCompare(b.key)).map((r) => ({ ...r, key: r.key.slice(5) })),
@@ -170,6 +174,11 @@ export function Dashboards({ items }: { items: Collection[] }) {
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Peso total</p>
           <p className="text-2xl font-bold text-primary">{formatWeight(total)}</p>
+          {showAdubo && (
+            <p className="text-xs mt-1" style={{ color: "#7B4A2D" }}>
+              🌱 Adubo: <span className="font-semibold">{formatWeight(totalAdubo)}</span>
+            </p>
+          )}
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Registros</p>
@@ -178,6 +187,11 @@ export function Dashboards({ items }: { items: Collection[] }) {
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Média por coleta</p>
           <p className="text-2xl font-bold">{formatWeight(avg)}</p>
+          {showAdubo && (
+            <p className="text-xs mt-1" style={{ color: "#7B4A2D" }}>
+              🌱 Adubo médio: <span className="font-semibold">{formatWeight(avgAdubo)}</span>
+            </p>
+          )}
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Última coleta</p>

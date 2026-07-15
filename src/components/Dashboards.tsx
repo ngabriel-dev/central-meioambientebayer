@@ -7,8 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { LayoutDashboard, Image as ImageIcon, Download } from "lucide-react";
 import { type Collection, getSignedUrl } from "@/lib/collections";
-import { ITEM_CATEGORIES } from "@/lib/item-categories";
+import { ITEM_CATEGORIES, itemEmoji } from "@/lib/item-categories";
 import { formatWeight } from "@/lib/format-weight";
+import { formatDateBR } from "@/lib/format-date";
 import { isOrganico, useAduboRatio } from "@/lib/adubo";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
@@ -81,7 +82,15 @@ export function Dashboards({ items }: { items: Collection[] }) {
   const total = itemData.reduce((s, c) => s + Number(c.weight_kg), 0);
   const records = itemData.length;
   const avg = records ? total / records : 0;
-  const lastDate = itemData[0]?.collection_date;
+  // itemData vem de "items" ordenado por data desc → primeiro = mais recente.
+  const lastEntry = itemData[0];
+  const biggestEntry = useMemo(
+    () => itemData.reduce<Collection | undefined>(
+      (best, c) => (!best || Number(c.weight_kg) > Number(best.weight_kg) ? c : best),
+      undefined,
+    ),
+    [itemData]
+  );
   const showAdubo = isOrganico(selected);
   const totalAdubo = total * ADUBO_RATIO;
   const avgAdubo = avg * ADUBO_RATIO;
@@ -149,7 +158,7 @@ export function Dashboards({ items }: { items: Collection[] }) {
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 {availableItems.map((n) => (
-                  <SelectItem key={n} value={n}>{n}</SelectItem>
+                  <SelectItem key={n} value={n}>{itemEmoji(n)} {n}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -201,9 +210,35 @@ export function Dashboards({ items }: { items: Collection[] }) {
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Última coleta</p>
-          <p className="text-2xl font-bold">{lastDate ? new Date(lastDate).toLocaleDateString("pt-BR") : "—"}</p>
+          <p className="text-2xl font-bold">{formatDateBR(lastEntry?.collection_date)}</p>
         </Card>
       </div>
+
+      {itemData.length > 0 && (
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card className="p-4">
+            <p className="text-sm text-muted-foreground">Média por coleta</p>
+            <p className="text-xl font-bold text-primary">{formatWeight(avg)}</p>
+            <p className="text-xs text-muted-foreground mt-1">{records} registro(s)</p>
+          </Card>
+          {lastEntry && (
+            <Card className="p-4">
+              <p className="text-sm text-muted-foreground">Última coleta</p>
+              <p className="text-xl font-bold">{formatWeight(Number(lastEntry.weight_kg))}</p>
+              <p className="text-xs text-muted-foreground">{formatDateBR(lastEntry.collection_date)}</p>
+              {lastEntry.notes && <p className="text-xs mt-1 italic">"{lastEntry.notes}"</p>}
+            </Card>
+          )}
+          {biggestEntry && (
+            <Card className="p-4">
+              <p className="text-sm text-muted-foreground">Maior coleta</p>
+              <p className="text-xl font-bold text-accent-foreground">{formatWeight(Number(biggestEntry.weight_kg))}</p>
+              <p className="text-xs text-muted-foreground">{formatDateBR(biggestEntry.collection_date)}</p>
+              {biggestEntry.notes && <p className="text-xs mt-1 italic">"{biggestEntry.notes}"</p>}
+            </Card>
+          )}
+        </div>
+      )}
 
       <Card className="p-6">
         <h4 className="font-semibold mb-3">Diário (kg por dia)</h4>

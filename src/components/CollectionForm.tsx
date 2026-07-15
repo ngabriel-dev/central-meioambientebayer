@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { uploadPhotos, type Period } from "@/lib/collections";
-import { ITEM_CATEGORIES } from "@/lib/item-categories";
+import { ITEM_CATEGORIES, itemEmoji } from "@/lib/item-categories";
 import { Camera, Plus, X } from "lucide-react";
 
 export function CollectionForm({ onCreated }: { onCreated: () => void }) {
@@ -95,7 +95,7 @@ export function CollectionForm({ onCreated }: { onCreated: () => void }) {
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {ITEM_CATEGORIES.map((c) => (
-                <SelectItem key={c} value={c}>{c}</SelectItem>
+                <SelectItem key={c} value={c}>{itemEmoji(c)} {c}</SelectItem>
               ))}
               <SelectItem value="__other__">Outro...</SelectItem>
             </SelectContent>

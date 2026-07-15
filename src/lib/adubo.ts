@@ -7,7 +7,8 @@ export const DEFAULT_ADUBO_RATIO = 27.2 / 50; // 0.544 (54,4%)
 
 export function isOrganico(itemName: string): boolean {
   const n = (itemName || "").toLowerCase();
-  return n.includes("restaurante") || n.includes("orgânic") || n.includes("organic");
+  // "Coleta Restaurante" NÃO converte para adubo — apenas itens explicitamente orgânicos.
+  return n.includes("orgânic") || n.includes("organic");
 }
 
 export function computeAdubo(itemName: string, weightKg: number, ratio: number): number {

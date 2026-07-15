@@ -7,6 +7,8 @@ import { type Collection, deleteCollection, getSignedUrl } from "@/lib/collectio
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import { formatWeight } from "@/lib/format-weight";
+import { formatDateBR } from "@/lib/format-date";
+import { itemEmoji } from "@/lib/item-categories";
 import { computeAdubo, isOrganico, useAduboRatio } from "@/lib/adubo";
 
 const periodLabel = { daily: "Diário", weekly: "Semanal", monthly: "Mensal" } as const;
@@ -59,10 +61,10 @@ export function CollectionsList({ items, onChange, canDelete = true }: { items: 
         <Card key={c.id} className="p-4 flex justify-between items-start gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-semibold">{c.item_name}</h4>
+              <h4 className="font-semibold">{itemEmoji(c.item_name)} {c.item_name}</h4>
               <Badge variant="secondary">{periodLabel[c.period]}</Badge>
               <span className="text-sm text-muted-foreground">
-                {new Date(c.collection_date).toLocaleDateString("pt-BR")}
+                {formatDateBR(c.collection_date)}
               </span>
             </div>
             <p className="text-2xl font-bold text-primary mt-1">{formatWeight(Number(c.weight_kg))}</p>

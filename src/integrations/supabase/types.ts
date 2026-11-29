@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      analise_paineis: {
+        Row: {
+          atributo_id: string | null
+          created_at: string
+          dimensao: string
+          fonte: string
+          id: string
+          metrica: string
+          titulo: string
+          user_id: string
+        }
+        Insert: {
+          atributo_id?: string | null
+          created_at?: string
+          dimensao: string
+          fonte: string
+          id?: string
+          metrica: string
+          titulo: string
+          user_id: string
+        }
+        Update: {
+          atributo_id?: string | null
+          created_at?: string
+          dimensao?: string
+          fonte?: string
+          id?: string
+          metrica?: string
+          titulo?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analise_paineis_atributo_id_fkey"
+            columns: ["atributo_id"]
+            isOneToOne: false
+            referencedRelation: "saida_atributos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           key: string
@@ -110,6 +151,201 @@ export type Database = {
           updated_at?: string
           user_id?: string
           volume_m3?: number
+        }
+        Relationships: []
+      }
+      incineracao_pallets: {
+        Row: {
+          liquido_kg: number | null
+          pallet: number
+          peso_sem_tara_kg: number | null
+          solido_kg: number | null
+          tara_pallet_kg: number | null
+          total_kg: number | null
+          volumes: number | null
+        }
+        Insert: {
+          liquido_kg?: number | null
+          pallet: number
+          peso_sem_tara_kg?: number | null
+          solido_kg?: number | null
+          tara_pallet_kg?: number | null
+          total_kg?: number | null
+          volumes?: number | null
+        }
+        Update: {
+          liquido_kg?: number | null
+          pallet?: number
+          peso_sem_tara_kg?: number | null
+          solido_kg?: number | null
+          tara_pallet_kg?: number | null
+          total_kg?: number | null
+          volumes?: number | null
+        }
+        Relationships: []
+      }
+      organicos_historico: {
+        Row: {
+          data: string
+          id: number
+          local_coleta: string | null
+          observacoes: string | null
+          peso_kg: number | null
+          residuo: string | null
+          volume_adubo: number | null
+          volume_compactado: number | null
+          volume_compostado: number | null
+        }
+        Insert: {
+          data: string
+          id?: number
+          local_coleta?: string | null
+          observacoes?: string | null
+          peso_kg?: number | null
+          residuo?: string | null
+          volume_adubo?: number | null
+          volume_compactado?: number | null
+          volume_compostado?: number | null
+        }
+        Update: {
+          data?: string
+          id?: number
+          local_coleta?: string | null
+          observacoes?: string | null
+          peso_kg?: number | null
+          residuo?: string | null
+          volume_adubo?: number | null
+          volume_compactado?: number | null
+          volume_compostado?: number | null
+        }
+        Relationships: []
+      }
+      residuos_mtr: {
+        Row: {
+          acondicionamento: string | null
+          atributos: Json
+          categoria_residuo: string | null
+          cdf: string | null
+          classe: string | null
+          codigo_residuo: string | null
+          created_at: string
+          data: string
+          data_recebimento: string | null
+          destino: string | null
+          gerador: string | null
+          id: number
+          justificativa: string | null
+          lote_carga: string | null
+          motorista: string | null
+          mtr: string
+          observacao: string | null
+          origem: string
+          peso_indicado_kg: number | null
+          peso_kg: number | null
+          placa: string | null
+          qtd_acondicionamento: number | null
+          quantidade: number | null
+          residuo: string | null
+          situacao: string
+          tecnologia_destinacao: string | null
+          tipo_veiculo: string | null
+          transportador: string | null
+          unidade: string | null
+          updated_at: string
+          user_id: string | null
+          usuario: string | null
+          volume_m3: number | null
+        }
+        Insert: {
+          acondicionamento?: string | null
+          atributos?: Json
+          categoria_residuo?: string | null
+          cdf?: string | null
+          classe?: string | null
+          codigo_residuo?: string | null
+          created_at?: string
+          data: string
+          data_recebimento?: string | null
+          destino?: string | null
+          gerador?: string | null
+          id?: number
+          justificativa?: string | null
+          lote_carga?: string | null
+          motorista?: string | null
+          mtr: string
+          observacao?: string | null
+          origem?: string
+          peso_indicado_kg?: number | null
+          peso_kg?: number | null
+          placa?: string | null
+          qtd_acondicionamento?: number | null
+          quantidade?: number | null
+          residuo?: string | null
+          situacao?: string
+          tecnologia_destinacao?: string | null
+          tipo_veiculo?: string | null
+          transportador?: string | null
+          unidade?: string | null
+          updated_at?: string
+          user_id?: string | null
+          usuario?: string | null
+          volume_m3?: number | null
+        }
+        Update: {
+          acondicionamento?: string | null
+          atributos?: Json
+          categoria_residuo?: string | null
+          cdf?: string | null
+          classe?: string | null
+          codigo_residuo?: string | null
+          created_at?: string
+          data?: string
+          data_recebimento?: string | null
+          destino?: string | null
+          gerador?: string | null
+          id?: number
+          justificativa?: string | null
+          lote_carga?: string | null
+          motorista?: string | null
+          mtr?: string
+          observacao?: string | null
+          origem?: string
+          peso_indicado_kg?: number | null
+          peso_kg?: number | null
+          placa?: string | null
+          qtd_acondicionamento?: number | null
+          quantidade?: number | null
+          residuo?: string | null
+          situacao?: string
+          tecnologia_destinacao?: string | null
+          tipo_veiculo?: string | null
+          transportador?: string | null
+          unidade?: string | null
+          updated_at?: string
+          user_id?: string | null
+          usuario?: string | null
+          volume_m3?: number | null
+        }
+        Relationships: []
+      }
+      saida_atributos: {
+        Row: {
+          created_at: string
+          id: string
+          nome: string
+          tipo: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nome: string
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nome?: string
+          tipo?: string
         }
         Relationships: []
       }

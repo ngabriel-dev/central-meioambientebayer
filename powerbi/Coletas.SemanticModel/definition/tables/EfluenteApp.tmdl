@@ -1,0 +1,53 @@
+table EfluenteApp
+
+	measure 'Volume Leituras (m³)' = SUM ( EfluenteApp[Volume (m³)] )
+		formatString: #,0.00
+
+	measure 'Pontos com leitura' = DISTINCTCOUNT ( EfluenteApp[Ponto] )
+		formatString: #,0
+
+	column Id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: id
+
+	column Data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data
+
+	column Tanque
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tanque
+
+	column Ponto
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ponto
+
+	column 'Volume (m³)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: volume_m3
+
+	column 'Observações'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: observacoes
+
+	partition EfluenteApp = m
+		mode: import
+		source =
+			let
+				Fonte = PostgreSQL.Database(PgServidor, PgBanco),
+				Dados = Fonte{[Schema="bi", Item="efluente_leituras"]}[Data],
+				Selecao = Table.SelectColumns(Dados, {"id", "data", "tanque", "ponto", "volume_m3", "observacoes"}),
+				Tipos = Table.TransformColumnTypes(Selecao, {{"data", type date}, {"ponto", Int64.Type}, {"volume_m3", type number}}, "en-US")
+			in
+				Tipos
+

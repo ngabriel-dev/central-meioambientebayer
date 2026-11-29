@@ -1,0 +1,12 @@
+import { test, expect } from 'bun:test';
+import { quantityValues,periodKey,aggregate,receivedRows } from '../src/lib/analytics';
+import type { AnalysisRow } from '../src/lib/analytics';
+const row=(status:string,weight:number,volume=0):AnalysisRow=>({id:status,date:'2026-07-14',category:'Pilha',destination:'Reciclagem',status,weight,volume,attributes:{custo:7.5},raw:{}});
+test('680 kg remains 680 kg',()=>expect(quantityValues(680,'kg').peso_kg).toBe(680));
+test('7.5 kg keeps its decimals',()=>expect(quantityValues(7.5,'kg').peso_kg).toBe(7.5));
+test('tonnes convert to kilograms',()=>expect(quantityValues(0.42,'ton').peso_kg).toBe(420));
+test('effluent volume is not added to weight',()=>expect(quantityValues(13.74,'m³')).toEqual({peso_kg:null,volume_m3:13.74}));
+test('date of July 14 stays on July 14',()=>expect(periodKey('2026-07-14','dia')).toBe('2026-07-14'));
+test('cancelled and saved outgoing movements do not enter completed totals',()=>expect(aggregate(receivedRows([row('Recebido',680),row('Cancelado',490),row('Salvo (não emitido)',470)],'saidas'),'mes','peso')).toEqual([{name:'2026-07',value:680}]));
+test('custom numeric attributes aggregate for each outgoing movement',()=>expect(aggregate([row('Recebido',680),row('Recebido',7.5)],'mes','atributo','custo')).toEqual([{name:'2026-07',value:15}]));
+test('weekly groups start Monday without shifting the original day',()=>expect(periodKey('2026-07-14','semana')).toBe('2026-07-13'));

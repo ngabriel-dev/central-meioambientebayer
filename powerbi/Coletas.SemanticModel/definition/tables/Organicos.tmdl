@@ -1,0 +1,74 @@
+table Organicos
+
+	measure 'Orgânicos Peso (kg)' = SUM ( Organicos[Peso (kg)] )
+		formatString: #,0
+
+	/// Adubo estimado = 13% do peso de orgânico colocado (média informada pela operação)
+	measure 'Adubo estimado (kg)' = [Orgânicos Peso (kg)] * 0.13
+		formatString: #,0.0
+
+	measure '% Orgânicos Compostado' = DIVIDE ( SUM ( Organicos[Volume Compostado] ), [Orgânicos Peso (kg)] )
+		formatString: 0.0%
+
+	column Id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: id
+
+	column Data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data
+
+	column 'Local de coleta'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: local_coleta
+
+	column 'Resíduo'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: residuo
+
+	column 'Peso (kg)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: peso_kg
+
+	column 'Volume Compactado'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: volume_compactado
+
+	column 'Volume Compostado'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: volume_compostado
+
+	column 'Volume Adubo'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: volume_adubo
+
+	column 'Observações'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: observacoes
+
+	partition Organicos = m
+		mode: import
+		source =
+			let
+				Fonte = Csv.Document(File.Contents(PastaDados & "organicos.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				Tipos = Table.TransformColumnTypes(Cabecalho, {{"id", Int64.Type}, {"data", type date}, {"peso_kg", type number}, {"volume_compactado", type number}, {"volume_compostado", type number}, {"volume_adubo", type number}}, "en-US")
+			in
+				Tipos
+

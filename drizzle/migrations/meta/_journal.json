@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795967015098,
+      "tag": "0000_integrate_mtr_history_and_custom_panels",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795967058326,
+      "tag": "0001_set_history_identity_counters",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+relationship rel_residuos_calendario
+	fromColumn: Residuos.Data
+	toColumn: Calendario.Data
+
+relationship rel_organicos_calendario
+	fromColumn: Organicos.Data
+	toColumn: Calendario.Data
+
+relationship rel_coletasapp_calendario
+	fromColumn: ColetasApp.Data
+	toColumn: Calendario.Data
+
+relationship rel_efluenteapp_calendario
+	fromColumn: EfluenteApp.Data
+	toColumn: Calendario.Data

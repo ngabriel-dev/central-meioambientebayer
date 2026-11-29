@@ -1,0 +1,52 @@
+table ColetasApp
+
+	measure 'Peso App (kg)' = SUM ( ColetasApp[Peso (kg)] )
+		formatString: #,0.0
+
+	measure 'Registros App' = COUNTROWS ( ColetasApp )
+		formatString: #,0
+
+	column Id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: id
+
+	column Data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data
+
+	column 'Período'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: periodo
+
+	column Item
+		dataType: string
+		summarizeBy: none
+		sourceColumn: item
+
+	column 'Peso (kg)'
+		dataType: double
+		formatString: #,0.000
+		summarizeBy: sum
+		sourceColumn: peso_kg
+
+	column 'Observações'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: observacoes
+
+	partition ColetasApp = m
+		mode: import
+		source =
+			let
+				Fonte = PostgreSQL.Database(PgServidor, PgBanco),
+				Dados = Fonte{[Schema="bi", Item="coletas_app"]}[Data],
+				Selecao = Table.SelectColumns(Dados, {"id", "data", "periodo", "item", "peso_kg", "observacoes"}),
+				Tipos = Table.TransformColumnTypes(Selecao, {{"data", type date}, {"peso_kg", type number}}, "en-US")
+			in
+				Tipos
+

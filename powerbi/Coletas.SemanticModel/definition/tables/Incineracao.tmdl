@@ -1,0 +1,57 @@
+table Incineracao
+
+	measure 'Pallets Incinerados' = COUNTROWS ( Incineracao )
+		formatString: #,0
+
+	column Pallet
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: pallet
+
+	column 'Sólido (kg)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: solido_kg
+
+	column 'Líquido (kg)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: liquido_kg
+
+	column 'Tara (kg)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: tara_pallet_kg
+
+	column Volumes
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: volumes
+
+	column 'Peso sem tara (kg)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: peso_sem_tara_kg
+
+	column 'Total com tara (kg)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: total_kg
+
+	partition Incineracao = m
+		mode: import
+		source =
+			let
+				Fonte = Csv.Document(File.Contents(PastaDados & "incineracao.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				Tipos = Table.TransformColumnTypes(Cabecalho, {{"pallet", Int64.Type}, {"solido_kg", type number}, {"liquido_kg", type number}, {"tara_pallet_kg", type number}, {"volumes", Int64.Type}, {"peso_sem_tara_kg", type number}, {"total_kg", type number}}, "en-US")
+			in
+				Tipos
+

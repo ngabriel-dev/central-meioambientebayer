@@ -1,0 +1,52 @@
+table Calendario
+	dataCategory: Time
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: [Data]
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Ano]
+
+	column MesNum
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: [MesNum]
+
+	column 'Mês'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Mês]
+		sortByColumn: MesNum
+
+	column Dia
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Dia]
+
+	column 'Ano-Mês'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Ano-Mês]
+
+	partition Calendario = calculated
+		mode: import
+		source =
+			SELECTCOLUMNS (
+				CALENDAR ( DATE ( 2024, 1, 1 ), DATE ( YEAR ( TODAY () ) + 1, 12, 31 ) ),
+				"Data", [Date],
+				"Ano", YEAR ( [Date] ),
+				"MesNum", MONTH ( [Date] ),
+				"Mês", FORMAT ( [Date], "mmm" ),
+				"Dia", DAY ( [Date] ),
+				"Ano-Mês", FORMAT ( [Date], "yyyy-mm" )
+			)

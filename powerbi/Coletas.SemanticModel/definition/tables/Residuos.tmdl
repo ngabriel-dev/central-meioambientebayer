@@ -1,0 +1,196 @@
+table Residuos
+
+	measure 'Peso Total (kg)' = SUM ( Residuos[Peso (kg)] )
+		formatString: #,0
+
+	measure 'Peso Total (ton)' = DIVIDE ( [Peso Total (kg)], 1000 )
+		formatString: #,0.0
+
+	measure 'Volume Efluente (m³)' = SUM ( Residuos[Volume (m³)] )
+		formatString: #,0.0
+
+	measure 'Qtd MTR' = CALCULATE ( DISTINCTCOUNT ( Residuos[MTR] ), Residuos[Situação] = "Recebido" )
+		formatString: #,0
+
+	measure 'Qtd MTR Pendentes' = CALCULATE ( DISTINCTCOUNT ( Residuos[MTR] ), Residuos[Situação] <> "Recebido" )
+		formatString: #,0
+
+	measure 'Peso Mês Anterior (kg)' = CALCULATE ( [Peso Total (kg)], DATEADD ( Calendario[Data], -1, MONTH ) )
+		formatString: #,0
+
+	measure 'Variação vs Mês Anterior' = DIVIDE ( [Peso Total (kg)] - [Peso Mês Anterior (kg)], [Peso Mês Anterior (kg)] )
+		formatString: 0.0%
+
+	measure 'Peso Destinado a Aterro (kg)' = CALCULATE ( [Peso Total (kg)], LEFT ( Residuos[Tratamento], 6 ) = "Aterro" )
+		formatString: #,0
+
+	measure 'Peso Reciclado/Compostado (kg)' = CALCULATE ( [Peso Total (kg)], Residuos[Tratamento] IN { "Recuperação e Reciclagem", "Reciclagem", "Compostagem" } )
+		formatString: #,0
+
+	measure '% Desvio de Aterro' = DIVIDE ( [Peso Reciclado/Compostado (kg)], [Peso Total (kg)] )
+		formatString: 0.0%
+
+	column Id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: id
+
+	column 'Usuário'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: usuario
+
+	column Data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data
+
+	column MTR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: mtr
+
+	column Destino
+		dataType: string
+		summarizeBy: none
+		sourceColumn: destino
+
+	column Gerador
+		dataType: string
+		summarizeBy: none
+		sourceColumn: gerador
+
+	column 'Resíduo'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: residuo
+
+	column 'Categoria do resíduo'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_residuo
+
+	column Classe
+		dataType: string
+		summarizeBy: none
+		sourceColumn: classe
+
+	column 'Situação'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: situacao
+
+	column Unidade
+		dataType: string
+		summarizeBy: none
+		sourceColumn: unidade
+
+	column Quantidade
+		dataType: double
+		formatString: #,0.000
+		summarizeBy: sum
+		sourceColumn: quantidade
+
+	column 'Peso (kg)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: peso_kg
+
+	column 'Peso indicado (kg)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: peso_indicado_kg
+
+	column 'Volume (m³)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: volume_m3
+
+	column Acondicionamento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: acondicionamento
+
+	column 'Qtd acondicionamento'
+		dataType: double
+		formatString: #,0.##
+		summarizeBy: none
+		sourceColumn: qtd_acondicionamento
+
+	column Transportador
+		dataType: string
+		summarizeBy: none
+		sourceColumn: transportador
+
+	column 'Tipo de veículo'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tipo_veiculo
+
+	column Motorista
+		dataType: string
+		summarizeBy: none
+		sourceColumn: motorista
+
+	column Placa
+		dataType: string
+		summarizeBy: none
+		sourceColumn: placa
+
+	column Tratamento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tecnologia_destinacao
+
+	column 'Data de recebimento'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data_recebimento
+
+	column CDF
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cdf
+
+	column 'Código do resíduo'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: codigo_residuo
+
+	column 'Observação'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: observacao
+
+	column Justificativa
+		dataType: string
+		summarizeBy: none
+		sourceColumn: justificativa
+
+	column Origem
+		dataType: string
+		summarizeBy: none
+		sourceColumn: origem
+
+	column 'Lote de carga'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: lote_carga
+
+	partition Residuos = m
+		mode: import
+		source =
+			let
+				Fonte = Csv.Document(File.Contents(PastaDados & "residuos.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				Tipos = Table.TransformColumnTypes(Cabecalho, {{"id", Int64.Type}, {"data", type date}, {"data_recebimento", type date}, {"quantidade", type number}, {"peso_kg", type number}, {"peso_indicado_kg", type number}, {"volume_m3", type number}, {"qtd_acondicionamento", type number}, {"mtr", type text}, {"cdf", type text}, {"codigo_residuo", type text}, {"placa", type text}}, "en-US")
+			in
+				Tipos
+

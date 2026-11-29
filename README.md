@@ -1,0 +1,26 @@
+# My Data Diary
+
+crie para mim, um aplicativo que eu possa adicionar dados diarios, semanais e mensais com base de planilha de excel, podendo adicionar fotos e podendo gerar relatorios com esta base
+
+This project was built with [Lovable](https://lovable.dev).
+
+**Live app**: https://central-meioambientebayer.lovable.app
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/5104a46c-302e-43e6-9f7b-634e5d587199).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
+```sh
+git clone <this-repository-url>
+cd <repository-name>
+npm i
+npm run dev
+```

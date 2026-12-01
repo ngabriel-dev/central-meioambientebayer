@@ -1,6 +1,6 @@
 # Entrega
-- [ ] Integrar o pacote disponível: saídas MTR, orgânicos e incineração, preservando coletas.
+- [x] Integrar o pacote disponível: saídas MTR, orgânicos e incineração, preservando coletas.
 - [ ] Criar novas saídas, atributos e painéis persistentes com filtros e exportação.
 - [ ] Verificar registros e análises no site com acesso autorizado.
 - [ ] Conferir segurança e solicitar publicação; enviar o endereço.
-- [ ] Comparar o pacote com https://github.com/ngabriel-dev/central-meioambientebayer (aguarda acesso ao repositório).
+- [x] Comparar o pacote com https://github.com/ngabriel-dev/central-meioambientebayer: dados e relatórios correspondem ao GitHub.

@@ -12,6 +12,8 @@ import { Dashboards } from "@/components/Dashboards";
 import { ExcelReport } from "@/components/ExcelReport";
 import { EffluentTab } from "@/components/EffluentTab";
 import { Settings } from "@/components/Settings";
+import { SaidasTab } from "@/components/SaidasTab";
+import { AnalyticsTab } from "@/components/AnalyticsTab";
 import { fetchCollections, type Collection } from "@/lib/collections";
 import { Scale, LogOut, ShieldCheck, Eye } from "lucide-react";
 import { toast } from "sonner";
@@ -22,8 +24,12 @@ export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Registro de Coletas — pesos diários, semanais e mensais" },
-      { name: "description", content: "Registre coletas com peso, fotos e gere relatórios em Excel." },
+      { title: "Central Meio Ambiente Bayer — Coletas, Saídas e Análises" },
+      { name: "description", content: "Acompanhe coletas, manifestos de saída, orgânicos, incineração e efluentes com análises e relatórios." },
+      { property: "og:title", content: "Central Meio Ambiente Bayer — Coletas, Saídas e Análises" },
+      { property: "og:description", content: "Coletas, saídas MTR e indicadores ambientais em uma única central." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });
@@ -77,8 +83,8 @@ function Index() {
             </div>
             <div>
               <h1 className="font-semibold">Registro de Coletas</h1>
-              <div className="flex items-center gap-2">
-                <p className="text-xs text-muted-foreground">{email}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs text-muted-foreground break-all">{email}</p>
                 {!roleLoading && (
                   <Badge variant={isAdmin ? "default" : "secondary"} className="text-[10px] gap-1">
                     {isAdmin ? <ShieldCheck className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
@@ -95,16 +101,21 @@ function Index() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-6">
-        <Tabs defaultValue="registros">
-          <TabsList className="mb-4">
+        <Tabs defaultValue="analises">
+          <TabsList className="mb-4 h-auto flex flex-wrap justify-start gap-1 w-full">
+            <TabsTrigger value="analises">Central de análises</TabsTrigger>
             <TabsTrigger value="registros">Registros</TabsTrigger>
             <TabsTrigger value="efluente">Efluente</TabsTrigger>
+            <TabsTrigger value="saidas">Saídas</TabsTrigger>
             {isAdmin && <TabsTrigger value="importar">Importar Excel</TabsTrigger>}
             <TabsTrigger value="dashboards">Dashboards</TabsTrigger>
             <TabsTrigger value="relatorios">Relatórios</TabsTrigger>
             <TabsTrigger value="excel-report">Relatório Excel</TabsTrigger>
             {isAdmin && <TabsTrigger value="config">Configurações</TabsTrigger>}
           </TabsList>
+
+          <TabsContent value="analises"><AnalyticsTab canEdit={isAdmin} /></TabsContent>
+          <TabsContent value="saidas"><SaidasTab canEdit={isAdmin} /></TabsContent>
 
           <TabsContent value="registros" className="space-y-4">
             {isAdmin && <CollectionForm onCreated={reload} />}

@@ -11,7 +11,14 @@ import { Scale } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
-  head: () => ({ meta: [{ title: "Entrar — Coletas" }] }),
+  head: () => ({ meta: [
+    { title: "Entrar — Central Meio Ambiente Bayer" },
+    { name: "description", content: "Acesso à central de coletas, saídas e análises ambientais Bayer." },
+    { property: "og:title", content: "Entrar — Central Meio Ambiente Bayer" },
+    { property: "og:description", content: "Acesse os registros e indicadores ambientais com sua conta autorizada." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function AuthPage() {

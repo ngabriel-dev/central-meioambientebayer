@@ -18,7 +18,7 @@ export async function loadBI() {
  const convert=(rows:Record<string,unknown>[],source:Source):AnalysisRow[]=>rows.map(r=>({
   id:String(r['id']??r['pallet']),date:String(r['data']??r['collection_date']??''),
   category:String(r['categoria_residuo']??r['residuo']??r['item_name']??`Pallet ${r['pallet']}`),destination:String(r['destino']??r['local_coleta']??'Não informado'),status:String(r['situacao']??'Recebido'),
-  weight:Number(r['peso_kg']??r['weight_kg']??r['peso_sem_tara_kg']??0),volume:Number(source==='organicos'?r['volume_compostado']??0:r['volume_m3']??0),
+  weight:Number(r['peso_kg']??r['weight_kg']??r['peso_sem_tara_kg']??0),volume:Number(r['volume_m3']??0),
   attributes:(r['atributos']??{}) as Record<string,unknown>,raw:r
  }));
  return { sources:{saidas:convert(saidas,'saidas'),coletas:convert(coletas,'coletas'),organicos:convert(organicos,'organicos'),incineracao:convert(incineracao,'incineracao')}, attributes:attrs.data,panels:panels.data };

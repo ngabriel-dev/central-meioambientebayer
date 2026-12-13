@@ -21,9 +21,22 @@ export function useRole() {
       setRole(roles.includes("admin") ? "admin" : "viewer");
       setLoading(false);
     }
-    load();
-    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
-    return () => { active = false; sub.subscription.unsubscribe(); };
+    void load();
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+      // Supabase callbacks run while its auth lock is held; defer getUser()
+      // so session restoration cannot leave the whole page waiting forever.
+      const timer = setTimeout(() => {
+        timers.delete(timer);
+        void load();
+      }, 0);
+      timers.add(timer);
+    });
+    return () => {
+      active = false;
+      timers.forEach(clearTimeout);
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   return { role, isAdmin: role === "admin", loading };

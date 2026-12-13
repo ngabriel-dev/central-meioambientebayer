@@ -1,6 +1,6 @@
-# Entrega
-- [x] Integrar o pacote disponível: saídas MTR, orgânicos e incineração, preservando coletas.
-- [x] Criar novas saídas, atributos e painéis persistentes com filtros e exportação.
-- [x] Verificar registros e análises no site com acesso autorizado.
-- [x] Conferir segurança e deixar a versão atualizada pronta para publicação.
-- [x] Comparar o pacote com https://github.com/ngabriel-dev/central-meioambientebayer: dados e relatórios correspondem ao GitHub.
+# Atualização das análises
+- [ ] Ocultar Efluente e ordenar/renomear fontes sem apagar dados.
+- [ ] Preparar fontes separadas de Incineração/Coprocessamento e importação validada com backup e confirmação.
+- [ ] Adicionar filtros, indicadores e grupos mensais detalhados/exportáveis de MTRs.
+- [ ] Testar cálculos, importação e telas no computador e celular; conferir preservação dos históricos.
+- [ ] Substituir incineração real: aguarda nova planilha e confirmação explícita do usuário.

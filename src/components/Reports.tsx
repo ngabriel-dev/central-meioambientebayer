@@ -9,10 +9,30 @@ import { Download, BarChart3 } from "lucide-react";
 import { type Collection } from "@/lib/collections";
 import { formatWeight } from "@/lib/format-weight";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { useBIParam } from "@/lib/bi-search";
+import { BISelect } from "./BIControls";
+import { MovementReports } from "./MovementReports";
 
 type Period = "daily" | "weekly" | "monthly" | "all";
 
 export function Reports({ items }: { items: Collection[] }) {
+  const [source, setSource] = useBIParam("reportSource", "coletas");
+  const current = ["saidas", "incineracao", "coprocessamento"].includes(source) ? source : "coletas";
+  return <div className="space-y-4">
+    <Card className="p-6">
+      <h2 className="text-xl font-semibold mb-3">Gerador de relatórios</h2>
+      <BISelect label="Fonte do relatório" value={current} onChange={setSource} options={[
+        {value:"coletas",label:"Coleta Bayeco"},
+        {value:"saidas",label:"Saídas MTR"},
+        {value:"incineracao",label:"Incineração — químicos e materiais"},
+        {value:"coprocessamento",label:"Coprocessamento — químicos e materiais"},
+      ]}/>
+    </Card>
+    {current === "coletas" ? <CollectionReports items={items}/> : <MovementReports key={current} source={current === "saidas" ? "saidas" : current === "incineracao" ? "incineracao" : "coprocessamento"}/>}
+  </div>;
+}
+
+function CollectionReports({ items }: { items: Collection[] }) {
   const [period, setPeriod] = useState<Period>("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");

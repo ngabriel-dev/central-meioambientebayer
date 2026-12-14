@@ -13,6 +13,12 @@ const searchKeys = [
   "treatmentYear",
   "treatmentQ",
   "treatmentDestination",
+  "reportSource",
+  "reportFrom",
+  "reportTo",
+  "reportResidue",
+  "reportGroup",
+  "reportDestination",
 ] as const;
 export function parseBISearch(raw: Record<string, unknown>) {
   const result: Partial<Record<(typeof searchKeys)[number], string>> = {};

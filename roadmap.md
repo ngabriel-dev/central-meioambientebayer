@@ -12,3 +12,5 @@
 - [x] Manter em Saídas MTR apenas os 14 tópicos únicos das imagens; outros registros preservados na aba Saídas.
 - [x] Conferir em tela os 14 tópicos finais, retirada da visão antiga e backup preservado.
 - [x] Salvar o último ajuste no Git.
+- [x] Adicionar escolha de Saídas MTR, Incineração e Coprocessamento em Relatórios, com filtros, resumos e Excel.
+- [x] Testar os cálculos e os três arquivos exportados, filtros persistidos, datas e celular; salvar no Git.

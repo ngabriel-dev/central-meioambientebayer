@@ -25,6 +25,7 @@ export type Database = {
           titulo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           atributo_id?: string | null
           created_at?: string
@@ -60,19 +61,20 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
           updated_by?: string | null
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -89,6 +91,7 @@ export type Database = {
           user_id: string
           weight_kg: number
         }
+        ComputedFields: never
         Insert: {
           collection_date?: string
           created_at?: string
@@ -115,6 +118,98 @@ export type Database = {
         }
         Relationships: []
       }
+      destinacao_backups: {
+        Row: {
+          created_at: string
+          id: string
+          motivo: string
+          pallets: NonNullable<Json>
+          registros: NonNullable<Json>
+          tratamento: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          motivo: string
+          pallets?: NonNullable<Json>
+          registros: NonNullable<Json>
+          tratamento: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          motivo?: string
+          pallets?: NonNullable<Json>
+          registros?: NonNullable<Json>
+          tratamento?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      destinacao_registros: {
+        Row: {
+          arquivado: boolean
+          chave: string
+          created_at: string
+          data: string | null
+          descricao: string | null
+          destino: string | null
+          detalhes: NonNullable<Json>
+          fer: string | null
+          id: string
+          mtr: string | null
+          origem: string
+          peso_kg: number
+          residuo: string
+          situacao: string
+          tratamento: string
+          unidades: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          arquivado?: boolean
+          chave: string
+          created_at?: string
+          data?: string | null
+          descricao?: string | null
+          destino?: string | null
+          detalhes?: NonNullable<Json>
+          fer?: string | null
+          id?: string
+          mtr?: string | null
+          origem?: string
+          peso_kg: number
+          residuo: string
+          situacao?: string
+          tratamento: string
+          unidades?: number | null
+          user_id: string
+        }
+        Update: {
+          arquivado?: boolean
+          chave?: string
+          created_at?: string
+          data?: string | null
+          descricao?: string | null
+          destino?: string | null
+          detalhes?: NonNullable<Json>
+          fer?: string | null
+          id?: string
+          mtr?: string | null
+          origem?: string
+          peso_kg?: number
+          residuo?: string
+          situacao?: string
+          tratamento?: string
+          unidades?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       effluent_readings: {
         Row: {
           created_at: string
@@ -128,6 +223,7 @@ export type Database = {
           user_id: string
           volume_m3: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -164,6 +260,7 @@ export type Database = {
           total_kg: number | null
           volumes: number | null
         }
+        ComputedFields: never
         Insert: {
           liquido_kg?: number | null
           pallet: number
@@ -196,6 +293,7 @@ export type Database = {
           volume_compactado: number | null
           volume_compostado: number | null
         }
+        ComputedFields: never
         Insert: {
           data: string
           id?: number
@@ -223,7 +321,7 @@ export type Database = {
       residuos_mtr: {
         Row: {
           acondicionamento: string | null
-          atributos: Json
+          atributos: NonNullable<Json>
           categoria_residuo: string | null
           cdf: string | null
           classe: string | null
@@ -256,9 +354,10 @@ export type Database = {
           usuario: string | null
           volume_m3: number | null
         }
+        ComputedFields: never
         Insert: {
           acondicionamento?: string | null
-          atributos?: Json
+          atributos?: NonNullable<Json>
           categoria_residuo?: string | null
           cdf?: string | null
           classe?: string | null
@@ -293,7 +392,7 @@ export type Database = {
         }
         Update: {
           acondicionamento?: string | null
-          atributos?: Json
+          atributos?: NonNullable<Json>
           categoria_residuo?: string | null
           cdf?: string | null
           classe?: string | null
@@ -335,6 +434,7 @@ export type Database = {
           nome: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -356,6 +456,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -381,6 +482,15 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      import_destinacao: {
+        Args: {
+          p_confirmacao?: boolean
+          p_rows: Json
+          p_substituir?: boolean
+          p_tratamento: string
+        }
+        Returns: Json
       }
     }
     Enums: {

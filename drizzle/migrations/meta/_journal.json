@@ -15,6 +15,20 @@
       "when": 1795967058326,
       "tag": "0001_set_history_identity_counters",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797206639286,
+      "tag": "0002_destination_records_and_safe_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797207157257,
+      "tag": "0003_allow_coprocessamento_analysis_panels",
+      "breakpoints": true
     }
   ]
 }

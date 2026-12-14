@@ -10,7 +10,7 @@ import { ExcelImport } from "@/components/ExcelImport";
 import { Reports } from "@/components/Reports";
 import { Dashboards } from "@/components/Dashboards";
 import { ExcelReport } from "@/components/ExcelReport";
-import { EffluentTab } from "@/components/EffluentTab";
+import { parseBISearch, useBIParam } from "@/lib/bi-search";
 import { Settings } from "@/components/Settings";
 import { SaidasTab } from "@/components/SaidasTab";
 import { AnalyticsTab } from "@/components/AnalyticsTab";
@@ -21,11 +21,12 @@ import { useRole } from "@/hooks/use-role";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/")({
+  validateSearch: parseBISearch,
   component: Index,
   head: () => ({
     meta: [
       { title: "Central Meio Ambiente Bayer — Coletas, Saídas e Análises" },
-      { name: "description", content: "Acompanhe coletas, manifestos de saída, orgânicos, incineração e efluentes com análises e relatórios." },
+      { name: "description", content: "Acompanhe coletas, manifestos de saída, compostagem, incineração e coprocessamento com análises e relatórios." },
       { property: "og:title", content: "Central Meio Ambiente Bayer — Coletas, Saídas e Análises" },
       { property: "og:description", content: "Coletas, saídas MTR e indicadores ambientais em uma única central." },
       { property: "og:type", content: "website" },
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const navigate = useNavigate();
+  const [mainTab,setMainTab] = useBIParam("tab","analises");
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
@@ -101,11 +103,10 @@ function Index() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-6">
-        <Tabs defaultValue="analises">
+        <Tabs value={mainTab} onValueChange={setMainTab}>
           <TabsList className="mb-4 h-auto flex flex-wrap justify-start gap-1 w-full">
             <TabsTrigger value="analises">Central de análises</TabsTrigger>
             <TabsTrigger value="registros">Registros</TabsTrigger>
-            <TabsTrigger value="efluente">Efluente</TabsTrigger>
             <TabsTrigger value="saidas">Saídas</TabsTrigger>
             {isAdmin && <TabsTrigger value="importar">Importar Excel</TabsTrigger>}
             <TabsTrigger value="dashboards">Dashboards</TabsTrigger>
@@ -122,9 +123,6 @@ function Index() {
             <CollectionsList items={items} onChange={reload} canDelete={isAdmin} />
           </TabsContent>
 
-          <TabsContent value="efluente">
-            <EffluentTab canEdit={isAdmin} />
-          </TabsContent>
 
           {isAdmin && (
             <TabsContent value="importar">

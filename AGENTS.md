@@ -4,3 +4,8 @@
 - Store custom outgoing attributes as validated JSON values keyed by field UUID and persist dashboard definitions in the database; this supports new fields without arbitrary schema changes.
 - Keep outgoing weight in kilograms and effluent volume separately; only received MTRs contribute to completed movement totals.
 - Historical imported SQL is initial-load data, not a recurring reset; never truncate operational tables to reload a spreadsheet.
+
+- Keep internal FER destination records in destinacao_registros, separate from official MTRs; only received, dated records with official MTR numbers enter general movement totals.
+- Replace incineration only through the atomic import_destinacao operation after explicit confirmation; preserve backups and archive earlier records instead of deleting them.
+- Deduplicate identical movement lines across official sources, not all lines sharing a manifest; distinct waste lines retain their weights while document counts remain distinct.
+- Parse Excel detail rows rather than subtotals or pallet tare, preserve missing dates/FERs as incomplete internal records, and require a mapped preview before import.

@@ -1,0 +1,1 @@
+ALTER TABLE public.analise_paineis DROP CONSTRAINT analise_paineis_fonte_check; ALTER TABLE public.analise_paineis ADD CONSTRAINT analise_paineis_fonte_check CHECK(fonte IN ('saidas','coletas','organicos','incineracao','coprocessamento'));

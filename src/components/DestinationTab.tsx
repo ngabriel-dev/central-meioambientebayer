@@ -166,7 +166,7 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
           </div>
         </details>
       )}
-      {treatment === "incineracao" && (
+      {treatment === "incineracao" && query.data?.legacyActive !== false && (
         <details className="rounded-lg border p-4">
           <summary className="cursor-pointer font-medium">
             Pallets históricos preservados ({query.data?.legacyIncineracao.length ?? 0})
@@ -174,9 +174,7 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
           <p className="text-sm text-muted-foreground my-3">
             Backup preservado. Estes pallets não têm MTR ou data e não são somados aos novos FERs
             nem às saídas gerais.
-            {query.data?.legacyActive === false
-              ? " A visão anterior foi arquivada com autorização."
-              : " A substituição ainda não foi autorizada."}
+            {" A substituição ainda não foi autorizada."}
           </p>
           <Button
             size="sm"

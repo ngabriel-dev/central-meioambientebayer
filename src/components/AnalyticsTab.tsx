@@ -9,6 +9,7 @@ import { useBIParam } from '@/lib/bi-search';
 import { MTRGroups } from './MTRGroups';
 import { MTRFilters,useMovementFilters } from './MTRFilters';
 import { DestinationTab } from './DestinationTab';
+import { MTR_TOPICS,visibleMTRTopics } from '@/lib/mtr-topics';
 import type { Source,Metric } from '@/lib/analytics';
 import { BISelect,num } from './BIControls';
 import { Button } from '@/components/ui/button';
@@ -27,8 +28,9 @@ export function AnalyticsTab({canEdit}:{canEdit:boolean}) {
  const [open,setOpen]=useState(false);const [title,setTitle]=useState('');const [source,setSource]=useState<Source>('saidas');const [dimension,setDimension]=useState('categoria');const [newMetric,setNewMetric]=useState<Metric>('peso');const [attribute,setAttribute]=useState('');const [busy,setBusy]=useState(false);const [deletePanel,setDeletePanel]=useState<Panel|null>(null);
  const panel=query.data?.panels.find(p=>p.id===active);
  const currentSource=(panel?.fonte??active) as Source;
- const rows=query.data?.sources[currentSource]??[];
- const categories=useMemo(()=>Array.from(new Set(rows.map(r=>r.category))).sort(),[rows]);const destinations=useMemo(()=>Array.from(new Set(rows.map(r=>r.destination))).sort(),[rows]);
+ const sourceRows=query.data?.sources[currentSource]??[];
+ const rows=useMemo(()=>currentSource==='saidas'?visibleMTRTopics(sourceRows):sourceRows,[sourceRows,currentSource]);
+ const categories=useMemo(()=>currentSource==='saidas'?[...MTR_TOPICS]:Array.from(new Set(rows.map(r=>r.category))).sort(),[rows,currentSource]);const destinations=useMemo(()=>Array.from(new Set(rows.map(r=>r.destination))).sort(),[rows]);
  const filtered=useMemo(()=>filterMovements(rows,monthFilters.month,monthFilters.year,search,monthFilters.destination).filter(r=>(!from||!r.date||r.date>=from)&&(!to||!r.date||r.date<=to)&&(category==='todos'||r.category===category)&&(destination==='todos'||r.destination===destination)),[rows,from,to,category,destination,monthFilters.month,monthFilters.year,search,monthFilters.destination]);
  const completed=currentSource==='saidas'?validMTRs(filtered):receivedRows(filtered,currentSource);const currentMetric=(panel?.metrica??metric) as Metric;const currentDimension=panel?.dimensao??period;
  const data=aggregate(completed,currentDimension,currentMetric,panel?.atributo_id);
@@ -49,6 +51,7 @@ export function AnalyticsTab({canEdit}:{canEdit:boolean}) {
   <div className="flex flex-wrap gap-2 border-b pb-4" role="tablist" aria-label="Fontes de análise">{sources.map(s=><Button role="tab" aria-selected={active===s.value} key={s.value} size="sm" variant={active===s.value?'default':'outline'} onClick={()=>activate(s.value)}>{s.label}</Button>)}{query.data.panels.map(p=><Button role="tab" aria-selected={active===p.id} key={p.id} size="sm" variant={active===p.id?'default':'outline'} onClick={()=>activate(p.id)}>{p.titulo}</Button>)}</div>
   {!panel&&(currentSource==='incineracao'||currentSource==='coprocessamento')?<DestinationTab key={currentSource} treatment={currentSource} canEdit={canEdit}/>:<>
   <div className="flex justify-between gap-2 items-center"><h3 className="font-semibold">{panel?.titulo??sources.find(s=>s.value===currentSource)?.label}</h3>{panel&&canEdit&&<Button size="icon" variant="ghost" title="Excluir aba" aria-label="Excluir aba" onClick={()=>setDeletePanel(panel)}><Trash2 className="w-4 h-4" /></Button>}</div>
+  {outgoing&&<p className="text-sm text-muted-foreground">Análise limitada aos 14 tipos de resíduos selecionados. Os demais registros permanecem disponíveis na aba Saídas.</p>}
   <MTRFilters rows={rows} filters={monthFilters}/><div><Label htmlFor="analysis-search">Buscar MTR, resíduo ou período (AAAA-MM)</Label><Input id="analysis-search" value={search} onChange={e=>setSearch(e.target.value)}/></div>
   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{currentSource!=='incineracao'&&<><div><Label htmlFor="bi-from">De</Label><Input id="bi-from" type="date" value={from} onChange={e=>setFrom(e.target.value)} /></div><div><Label htmlFor="bi-to">Até</Label><Input id="bi-to" type="date" value={to} onChange={e=>setTo(e.target.value)} /></div></>}<BISelect label="Resíduo / item" value={category} onChange={setCategory} options={[{value:'todos',label:'Todos'},...categories.map(v=>({value:v,label:v}))]} /><BISelect label="Destino / local" value={destination} onChange={setDestination} options={[{value:'todos',label:'Todos'},...destinations.map(v=>({value:v,label:v}))]} /></div>
   {!panel&&<div className="flex flex-wrap gap-3 items-end"><div className="flex gap-1">{['dia','semana','mes'].map(v=><Button key={v} size="sm" variant={period===v?'default':'outline'} onClick={()=>setPeriod(v)} disabled={currentSource==='incineracao'}>{v==='dia'?'Diário':v==='semana'?'Semanal':'Mensal'}</Button>)}</div><div className="w-48"><BISelect label="Medida" value={metric} onChange={v=>setMetric(v as Metric)} options={[{value:'peso',label:'Peso (kg)'},...(outgoing?[{value:'volume',label:'Efluentes (m³)'}]:[]),{value:'quantidade',label:'Número de registros'}]} /></div></div>}

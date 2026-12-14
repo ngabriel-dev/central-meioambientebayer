@@ -9,3 +9,4 @@
 - Replace incineration only through the atomic import_destinacao operation after explicit confirmation; preserve backups and archive earlier records instead of deleting them.
 - Deduplicate identical movement lines across official sources, not all lines sharing a manifest; distinct waste lines retain their weights while document counts remain distinct.
 - Parse Excel detail rows rather than subtotals or pallet tare, preserve missing dates/FERs as incomplete internal records, and require a mapped preview before import.
+- Apply the selected residue topic list only in MTR analytics, matching the residue rather than broad categories; keep the unfiltered ledger available in Saídas.

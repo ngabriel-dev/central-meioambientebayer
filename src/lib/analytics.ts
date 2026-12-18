@@ -29,4 +29,11 @@ export function aggregate(rows: AnalysisRow[], dimension: string, metric: Metric
  }
  return Array.from(grouped,([name,value])=>({name,value})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
-export function receivedRows(rows: AnalysisRow[], source: Source) { return source==='saidas'?rows.filter(r=>r.status==='Recebido'):rows; }
+export function receivedRows(rows: AnalysisRow[], source: Source) {
+ if(source==='saidas')return rows.filter(r=>r.status==='Recebido');
+ return rows.filter(r=>{
+  if(r.status==='Cancelado')return false;
+  const mtr=String(r.raw['mtr']??'').trim();
+  return mtr ? r.status==='Recebido'&&!!r.date : r.status==='Salvo (não emitido)'||r.status==='Recebido';
+ });
+}

@@ -1,5 +1,5 @@
 import { aggregate, type AnalysisRow } from './analytics';
-import { mtrCount, validMTRs } from './mtr-records';
+import { effectiveRecords, mtrCount, validMTRs } from './mtr-records';
 
 export type ReportSource = 'saidas' | 'incineracao' | 'coprocessamento';
 export const reportLabels: Record<ReportSource,string> = {
@@ -8,7 +8,7 @@ export const reportLabels: Record<ReportSource,string> = {
 export function movementReport(rows: AnalysisRow[], source: ReportSource, filters: {
   from:string; to:string; residue:string; destination:string; group:string;
 }) {
-  const eligible = source === 'saidas' ? validMTRs(rows) : rows;
+  const eligible = source === 'saidas' ? validMTRs(rows) : effectiveRecords(rows);
   const filtered = eligible.filter(r =>
     (!filters.from || (!!r.date && r.date >= filters.from)) &&
     (!filters.to || (!!r.date && r.date <= filters.to)) &&

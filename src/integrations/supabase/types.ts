@@ -449,6 +449,49 @@ export type Database = {
         }
         Relationships: []
       }
+      sincronizacoes_planilhas: {
+        Row: {
+          atualizados: number
+          created_at: string
+          erros: number
+          id: string
+          ignorados: number
+          inseridos: number
+          nome_arquivo: string
+          origem: string
+          tratamento: string
+          usuario_email: string
+          usuario_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizados?: number
+          created_at?: string
+          erros?: number
+          id?: string
+          ignorados?: number
+          inseridos?: number
+          nome_arquivo: string
+          origem?: string
+          tratamento: string
+          usuario_email?: string
+          usuario_id: string
+        }
+        Update: {
+          atualizados?: number
+          created_at?: string
+          erros?: number
+          id?: string
+          ignorados?: number
+          inseridos?: number
+          nome_arquivo?: string
+          origem?: string
+          tratamento?: string
+          usuario_email?: string
+          usuario_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -483,15 +526,27 @@ export type Database = {
         }
         Returns: boolean
       }
-      import_destinacao: {
-        Args: {
-          p_confirmacao?: boolean
-          p_rows: Json
-          p_substituir?: boolean
-          p_tratamento: string
-        }
-        Returns: Json
-      }
+      import_destinacao:
+        | {
+            Args: {
+              p_confirmacao?: boolean
+              p_rows: Json
+              p_substituir?: boolean
+              p_tratamento: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_confirmacao: boolean
+              p_erros?: number
+              p_nome_arquivo: string
+              p_rows: Json
+              p_substituir: boolean
+              p_tratamento: string
+            }
+            Returns: Json
+          }
     }
     Enums: {
       app_role: "admin" | "viewer"

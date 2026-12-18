@@ -18,6 +18,7 @@ import { fetchCollections, type Collection } from "@/lib/collections";
 import { Scale, LogOut, ShieldCheck, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { useRole } from "@/hooks/use-role";
+import { useBIRealtime } from "@/hooks/use-bi-realtime";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/")({
@@ -43,6 +44,7 @@ function Index() {
   const [email, setEmail] = useState<string | null>(null);
   const [items, setItems] = useState<Collection[]>([]);
   const { isAdmin, loading: roleLoading } = useRole();
+  useBIRealtime(authed);
 
   const reload = useCallback(async () => {
     try {

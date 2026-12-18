@@ -2,6 +2,7 @@ import type { AnalysisRow } from "@/lib/analytics";
 import { monthlyGroups } from "@/lib/mtr-records";
 import { formatDateBR } from "@/lib/format-date";
 import { num } from "./BIControls";
+import { palletNumber } from "@/lib/pallets";
 import { Button } from "./ui/button";
 import * as XLSX from "xlsx";
 export function exportMTRRows(rows: AnalysisRow[], name = "saidas-mtr") {
@@ -10,9 +11,11 @@ export function exportMTRRows(rows: AnalysisRow[], name = "saidas-mtr") {
     wb,
     XLSX.utils.json_to_sheet(
       rows.map((r) => ({
+        "ID do registro": r.id,
         Data: r.date,
         MTR: r.raw["mtr"] ?? "",
         FER: r.raw["fer"] ?? "",
+        Palete: palletNumber(r) ?? "",
         "Tipo de resíduo": r.raw["residuo"] ?? r.category,
         "Descrição do material": r.raw["descricao"] ?? "",
         Destinação: r.destination,

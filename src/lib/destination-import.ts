@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 export type Treatment = "incineracao" | "coprocessamento";
 export interface ImportRow {
+  id?: string | null;
   data: string | null;
   fer: string | null;
   mtr: string | null;
@@ -26,6 +27,7 @@ export interface ImportSheet {
 }
 export type Mapping = Record<string, string>;
 export const importFields = [
+  ["id", "ID do registro (para atualizar)"],
   ["data", "Data"],
   ["fer", "FER (registro interno)"],
   ["mtr", "MTR oficial"],
@@ -33,6 +35,8 @@ export const importFields = [
   ["descricao", "Descrição do material"],
   ["peso_kg", "Peso (kg)"],
   ["unidades", "Quantidade de unidades"],
+  ["pallet", "Palete"],
+  ["situacao", "Situação"],
   ["destino", "Destinação"],
   ["acondicionamento", "Acondicionamento"],
   ["estado_fisico", "Estado físico"],
@@ -138,6 +142,7 @@ export function readSheets(buffer: ArrayBuffer): ImportSheet[] {
 }
 export function autoMapping(sheet: ImportSheet): Mapping {
   const aliases: Record<string, string[]> = {
+    id: ["id do registro", "id"],
     data: ["data", "data da saida"],
     fer: ["fer"],
     mtr: ["mtr", "numero da mtr"],
@@ -145,6 +150,8 @@ export function autoMapping(sheet: ImportSheet): Mapping {
     descricao: ["descricao", "descricao do material"],
     peso_kg: ["peso", "peso (kg)", "peso em quilogramas"],
     unidades: ["quantidade", "quantidade de unidades"],
+    pallet: ["palete", "pallet"],
+    situacao: ["situacao", "status"],
     destino: ["destinacao", "destino"],
     acondicionamento: ["acondicionamento"],
     estado_fisico: ["estado fisico"],
@@ -170,6 +177,15 @@ export function importKey(r: ImportRow) {
     r.detalhes["pallet"] ?? null,
   ]);
 }
+function comparableRow(r: ImportRow) {
+  return JSON.stringify([
+    importKey(r),
+    r.situacao,
+    r.detalhes["acondicionamento"] ?? null,
+    r.detalhes["estado_fisico"] ?? null,
+    r.detalhes["centro_custo"] ?? null,
+  ]);
+}
 export function previewImport(
   sheet: ImportSheet,
   mapping: Mapping,
@@ -180,6 +196,7 @@ export function previewImport(
   const errors: { line: number; error: string }[] = [];
   let ignored = 0;
   const keys = new Set(existing.map(importKey));
+  const existingById = new Map(existing.filter((r) => r.id).map((r) => [r.id, r]));
   for (const entry of sheet.rows) {
     const get = (field: string) => {
       const i = Number(mapping[field] ?? "-1");
@@ -197,6 +214,7 @@ export function previewImport(
     const weight = spreadsheetNumber(get("peso_kg"));
     const fer = string("fer"),
       mtr = string("mtr");
+    const id = string("id");
     const rawDate = get("data");
     const date = spreadsheetDate(rawDate);
     if (!residue && !fer && !mtr) {
@@ -208,6 +226,10 @@ export function previewImport(
     if (!Number.isFinite(weight) || weight < 0) problems.push("Peso inválido");
     if (rawDate != null && rawDate !== "" && !date) problems.push("Data inválida");
     if (mtr && !/^[\w./-]+$/.test(mtr)) problems.push("MTR inválida");
+    const sheetStatus = string("situacao");
+    if (sheetStatus && !["Recebido", "Salvo (não emitido)", "Cancelado"].includes(sheetStatus)) problems.push("Situação inválida");
+    if (id && !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) problems.push("ID do registro inválido");
+    if (id && !existingById.has(id)) problems.push("ID não encontrado nesta destinação; deixe vazio para incluir novo registro");
     const units = string("unidades") ? spreadsheetNumber(get("unidades")) : null;
     if (units !== null && (!Number.isFinite(units) || units < 0))
       problems.push("Unidades inválidas");
@@ -216,6 +238,7 @@ export function previewImport(
       continue;
     }
     const row: ImportRow = {
+      id,
       data: date,
       fer,
       mtr,
@@ -224,9 +247,9 @@ export function previewImport(
       destino: string("destino"),
       peso_kg: weight,
       unidades: units,
-      situacao: mtr && date ? "Recebido" : "Salvo (não emitido)",
+      situacao: sheetStatus ?? (mtr && date ? "Recebido" : "Salvo (não emitido)"),
       detalhes: {
-        pallet: entry.pallet,
+        pallet: entry.pallet ?? string("pallet"),
         acondicionamento: string("acondicionamento"),
         estado_fisico:
           string("estado_fisico") ??
@@ -238,12 +261,21 @@ export function previewImport(
       origem: origin,
     };
     const key = importKey(row);
-    if (keys.has(key)) {
-      ignored++;
-      continue;
+    if (id) {
+      const previous = existingById.get(id);
+      if (previous && comparableRow(previous) === comparableRow(row)) {
+        ignored++;
+        continue;
+      }
+    } else {
+      if (keys.has(key)) {
+        ignored++;
+        continue;
+      }
+      keys.add(key);
     }
-    keys.add(key);
     const warnings = [];
+    if (id) warnings.push("Atualiza o registro existente pelo ID");
     if (!date) warnings.push("Data ausente: preservada sem inventar");
     if (!fer && !mtr) warnings.push("Identificador ausente: conferir");
     if (!mtr) warnings.push("FER interno: não entra em Saídas MTR");

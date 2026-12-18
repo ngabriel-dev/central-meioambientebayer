@@ -3,12 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { biQuery } from "@/lib/bi-data";
 import type { AnalysisRow } from "@/lib/analytics";
 import { aggregate } from "@/lib/analytics";
-import { filterMovements, mtrCount } from "@/lib/mtr-records";
+import { effectiveRecords, filterMovements, mtrCount } from "@/lib/mtr-records";
 import type { Treatment, ImportRow } from "@/lib/destination-import";
 import { supabase } from "@/integrations/supabase/client";
 import { useBIParam } from "@/lib/bi-search";
 import { MTRFilters, useMovementFilters } from "./MTRFilters";
 import { MTRGroups, exportMTRRows } from "./MTRGroups";
+import { PalletGroups } from "./PalletGroups";
 import { DestinationImport } from "./DestinationImport";
 import { DestinationForm } from "./DestinationForm";
 import { Button } from "./ui/button";
@@ -16,7 +17,7 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Card } from "./ui/card";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
-import { num } from "./BIControls";
+import { BISelect, num } from "./BIControls";
 import { formatDateBR } from "@/lib/format-date";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { toast } from "sonner";
@@ -29,17 +30,43 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
   const [importOpen, setImportOpen] = useState(false);
   const [form, setForm] = useState<AnalysisRow | "new" | null>(null);
   const [backupsOpen, setBackupsOpen] = useState(false);
+  const [status, setStatus] = useState("efetivadas");
   const title = treatment === "incineracao" ? "Incineração" : "Coprocessamento";
   const all = query.data?.sources[treatment] ?? [];
-  const rows = filterMovements(all, filters.month, filters.year, search, filters.destination);
+  const historyRows = filterMovements(all, filters.month, filters.year, search, filters.destination);
+  const rows = status === "efetivadas"
+    ? effectiveRecords(historyRows)
+    : status === "canceladas"
+      ? historyRows.filter((row) => row.status === "Cancelado")
+      : status === "pendentes"
+        ? historyRows.filter((row) => String(row.raw["mtr"] ?? "").trim() && row.status !== "Recebido" && row.status !== "Cancelado")
+        : historyRows;
   const charts = aggregate(rows, "mes", "peso");
-  const refresh = () => qc.invalidateQueries({ queryKey: ["bi-data"] });
+  const refresh = async () => {
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["bi-data"] }),
+      qc.invalidateQueries({ queryKey: ["sync-history", treatment] }),
+    ]);
+  };
   const existing = {
     incineracao: (query.data?.sources.incineracao ?? []).map((r) => r.raw as unknown as ImportRow),
     coprocessamento: (query.data?.sources.coprocessamento ?? []).map(
       (r) => r.raw as unknown as ImportRow,
     ),
   };
+  const syncHistory = useQuery({
+    queryKey: ["sync-history", treatment],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("sincronizacoes_planilhas")
+        .select("*")
+        .eq("tratamento", treatment)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (error) throw error;
+      return data;
+    },
+  });
   const backups = useQuery({
     queryKey: ["destinacao-backups", treatment],
     queryFn: async () => {
@@ -78,6 +105,17 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
+            disabled={query.isFetching}
+            onClick={async () => {
+              await query.refetch();
+              await syncHistory.refetch();
+              toast.success("Planilhas e indicadores atualizados.");
+            }}
+          >
+            {query.isFetching ? "Atualizando…" : "Atualizar planilhas"}
+          </Button>
+          <Button
+            variant="outline"
             disabled={!rows.length}
             onClick={() => exportMTRRows(rows, treatment)}
           >
@@ -86,7 +124,7 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
           {canEdit && (
             <>
               <Button variant="outline" onClick={() => setImportOpen(true)}>
-                Importar planilha
+                Sincronizar dados
               </Button>
               <Button onClick={() => setForm("new")}>Novo registro</Button>
               {treatment === "incineracao" && (
@@ -100,14 +138,32 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
       </div>
       <p className="text-sm text-muted-foreground">
         FERs internos e MTRs oficiais são consultados separadamente. Os pesos abaixo são dos
-        registros desta destinação; só MTRs recebidos entram nas saídas gerais.
+        registros desta destinação; só MTRs recebidos entram nas saídas gerais. Canceladas e pendentes ficam preservadas no histórico.
+      </p>
+      <p className="text-xs text-muted-foreground" data-testid="last-sync">
+        {syncHistory.data?.[0]
+          ? `Última sincronização: ${new Date(syncHistory.data[0].created_at).toLocaleString("pt-BR")} · ${syncHistory.data[0].nome_arquivo} · ${syncHistory.data[0].usuario_email || "usuário administrador"}`
+          : "Nenhuma sincronização registrada nesta nova estrutura."}
       </p>
       <MTRFilters rows={all} filters={filters} />
+      <div className="max-w-sm">
+        <BISelect
+          label="Situação dos registros"
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: "efetivadas", label: "Efetivadas (padrão)" },
+            { value: "canceladas", label: "Canceladas — histórico" },
+            { value: "pendentes", label: "MTRs pendentes — histórico" },
+            { value: "todas", label: "Todo o histórico" },
+          ]}
+        />
+      </div>
       <div>
         <Label htmlFor="treatment-search">Buscar FER, MTR, resíduo ou período (AAAA-MM)</Label>
         <Input id="treatment-search" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4">
           <p className="text-xs text-muted-foreground">Peso dos registros</p>
           <p className="text-2xl font-semibold">{num(rows.reduce((s, r) => s + r.weight, 0))} kg</p>
@@ -115,6 +171,16 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
         <Card className="p-4">
           <p className="text-xs text-muted-foreground">Quantidade de MTRs oficiais</p>
           <p className="text-2xl font-semibold">{mtrCount(rows)}</p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs text-muted-foreground">Paletes identificados</p>
+          <p className="text-2xl font-semibold">{new Set(rows.map((row) => {
+            const details = row.raw["detalhes"];
+            const pallet = details && typeof details === "object" && !Array.isArray(details)
+              ? (details as Record<string, unknown>)["pallet"]
+              : null;
+            return String(pallet ?? "").match(/\d+/)?.[0] ?? "";
+          }).filter(Boolean)).size}</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-muted-foreground">Registros internos / saídas</p>
@@ -137,7 +203,22 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
           </p>
         )}
       </div>
+      <PalletGroups rows={rows} canEdit={canEdit} onEdit={setForm} />
       <MTRGroups rows={rows} />
+      <details className="rounded-lg border p-4">
+        <summary className="cursor-pointer font-medium">Histórico de sincronizações</summary>
+        <div className="mt-3 space-y-3">
+          {syncHistory.data?.length ? syncHistory.data.map((sync) => (
+            <div className="border-b pb-3 text-sm" key={sync.id}>
+              <p className="font-medium">{sync.nome_arquivo}</p>
+              <p className="text-muted-foreground">
+                {new Date(sync.created_at).toLocaleString("pt-BR")} · {sync.usuario_email || "Administrador"}
+              </p>
+              <p>{sync.inseridos} incluídos · {sync.atualizados} atualizados · {sync.ignorados} ignorados · {sync.erros} com erro</p>
+            </div>
+          )) : <p className="text-sm text-muted-foreground">As próximas sincronizações aparecerão aqui.</p>}
+        </div>
+      </details>
       {canEdit && rows.length > 0 && (
         <details className="border rounded-lg p-4">
           <summary className="cursor-pointer font-medium">
@@ -246,6 +327,7 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
           {form && (
             <DestinationForm
               treatment={treatment}
+              rows={all}
               {...(form === "new" ? {} : { row: form })}
               onSaved={() => {
                 setForm(null);

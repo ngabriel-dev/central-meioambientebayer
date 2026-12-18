@@ -3,6 +3,7 @@ import type { AnalysisRow } from "@/lib/analytics";
 import type { Treatment } from "@/lib/destination-import";
 import { supabase } from "@/integrations/supabase/client";
 import { spreadsheetNumber } from "@/lib/destination-import";
+import { nextPalletNumber, palletNumber } from "@/lib/pallets";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
@@ -21,16 +22,19 @@ const fields = [
 export function DestinationForm({
   treatment,
   row,
+  rows = [],
   onSaved,
 }: {
   treatment: Treatment;
   row?: AnalysisRow;
+  rows?: AnalysisRow[];
   onSaved: () => void;
 }) {
   const [values, setValues] = useState<Record<string, string>>(
     Object.fromEntries(fields.map(([k]) => [k, String(row?.raw[k] ?? "")])),
   );
   const [status, setStatus] = useState(row?.status ?? "Salvo (não emitido)");
+  const [pallet, setPallet] = useState(String(row ? palletNumber(row) ?? "" : nextPalletNumber(rows)));
   const [busy, setBusy] = useState(false);
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -48,6 +52,12 @@ export function DestinationForm({
         throw new Error("Peso ou unidades inválidos.");
       if (status === "Recebido" && (!values["mtr"]?.trim() || !values["data"]))
         throw new Error("Informe MTR oficial e data para contabilizar a saída.");
+      if (pallet && (!Number.isInteger(Number(pallet)) || Number(pallet) < 1))
+        throw new Error("Informe um número de palete inteiro e positivo.");
+      const oldDetails = row?.raw["detalhes"];
+      const details = oldDetails && typeof oldDetails === "object" && !Array.isArray(oldDetails)
+        ? oldDetails as Record<string, unknown>
+        : {};
       const payload = {
         tratamento: treatment,
         data: values["data"] || null,
@@ -59,6 +69,7 @@ export function DestinationForm({
         peso_kg: weight,
         unidades: units,
         situacao: status,
+        detalhes: { ...details, pallet: pallet ? `PALLET ${pallet}` : null },
       };
       const result = row
         ? await supabase.from("destinacao_registros").update(payload).eq("id", row.id)
@@ -95,13 +106,26 @@ export function DestinationForm({
           />
         </div>
       ))}
+      <div>
+        <Label htmlFor="dest-pallet">Número do palete</Label>
+        <Input
+          id="dest-pallet"
+          type="number"
+          min={1}
+          step={1}
+          inputMode="numeric"
+          value={pallet}
+          onChange={(e) => setPallet(e.target.value)}
+        />
+        <p className="mt-1 text-xs text-muted-foreground">Novos registros recebem o próximo número desta destinação; altere para incluir em um palete existente.</p>
+      </div>
       <BISelect
         label="Situação do manifesto"
         value={status}
         onChange={setStatus}
         options={["Salvo (não emitido)", "Recebido", "Cancelado"].map((v) => ({
           value: v,
-          label: v,
+          label: v === "Salvo (não emitido)" ? "Pendente / salvo (não emitido)" : v,
         }))}
       />
       <Button type="submit" disabled={busy} className="sm:col-span-2">

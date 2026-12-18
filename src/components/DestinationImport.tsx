@@ -37,7 +37,7 @@ export function DestinationImport({
     setResult("");
     setConfirmed(false);
     try {
-      if (!/\.(xlsx|xls)$/i.test(file.name)) throw new Error("Selecione um arquivo .xlsx ou .xls.");
+      if (!/\.(xlsx|xls|csv)$/i.test(file.name)) throw new Error("Selecione um arquivo .xlsx, .xls ou .csv.");
       const list = readSheets(await file.arrayBuffer());
       setSheets(list);
       setFilename(file.name);
@@ -57,13 +57,15 @@ export function DestinationImport({
         p_rows: preview.accepted.map((a) => a.row) as unknown as Json,
         p_substituir: replace,
         p_confirmacao: confirmed,
+        p_nome_arquivo: filename,
+        p_erros: preview.errors.length,
       });
       if (error) throw error;
-      const r = data as { importados: number; ignorados: number; backup_id: string | null };
+      const r = data as { importados: number; atualizados: number; ignorados: number; backup_id: string | null };
       setResult(
-        `${r.importados} importados · ${r.ignorados + preview.ignored} ignorados · ${preview.errors.length} com erro${r.backup_id ? " · Backup salvo e histórico arquivado" : ""}`,
+        `${r.importados} incluídos · ${r.atualizados} atualizados · ${r.ignorados + preview.ignored} ignorados · ${preview.errors.length} com erro${r.backup_id ? " · Backup salvo e histórico arquivado" : ""}`,
       );
-      toast.success("Importação concluída.");
+      toast.success("Sincronização concluída.");
       onSaved();
       setConfirmed(false);
     } catch (e) {
@@ -76,13 +78,14 @@ export function DestinationImport({
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
         FER é um registro interno. Sem MTR oficial, os pesos aparecem nesta destinação, mas não nos
-        indicadores de Saídas MTR. Subtotais e tara não são importados.
+        indicadores de Saídas MTR. Subtotais e tara não são importados. Para atualizar uma linha,
+        exporte a planilha atualizada e mantenha a coluna ID do registro; sem ID, linhas idênticas são ignoradas.
       </p>
-      <Label htmlFor="dest-file">Planilha Excel (.xlsx ou .xls)</Label>
+      <Label htmlFor="dest-file">Planilha Excel ou CSV (.xlsx, .xls ou .csv)</Label>
       <Input
         id="dest-file"
         type="file"
-        accept=".xlsx,.xls"
+        accept=".xlsx,.xls,.csv,text/csv"
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) void load(f);
@@ -219,7 +222,7 @@ export function DestinationImport({
             }
             onClick={save}
           >
-            {busy ? "Importando…" : "Confirmar importação"}
+            {busy ? "Sincronizando…" : "Confirmar sincronização"}
           </Button>
         </>
       )}

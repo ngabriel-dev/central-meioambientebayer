@@ -29,6 +29,13 @@
       "when": 1797207157257,
       "tag": "0003_allow_coprocessamento_analysis_panels",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797557523704,
+      "tag": "0004_spreadsheet_sync_history_and_updates",
+      "breakpoints": true
     }
   ]
 }

@@ -43,7 +43,7 @@ export function SaidaForm({attributes,row,onSaved}:{attributes:Attribute[];row?:
   <div><Label htmlFor="out-residue">Resíduo</Label><Input id="out-residue" value={residue} onChange={e=>setResidue(e.target.value)} required /></div>
   <div><Label htmlFor="out-category">Categoria</Label><Input id="out-category" value={category} onChange={e=>setCategory(e.target.value)} /></div>
   <div><Label htmlFor="out-destination">Destino</Label><Input id="out-destination" value={destination} onChange={e=>setDestination(e.target.value)} required /></div>
-  <BISelect label="Situação" value={status} onChange={setStatus} options={['Recebido','Salvo (não emitido)','Cancelado'].map(v=>({value:v,label:v}))} />
+  <BISelect label="Situação" value={status} onChange={setStatus} options={['Recebido','Salvo (não emitido)','Cancelado'].map(v=>({value:v,label:v==='Salvo (não emitido)'?'Pendente / salvo (não emitido)':v}))} />
   <div><Label htmlFor="out-amount">Quantidade recebida</Label><Input id="out-amount" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} required /></div>
   <BISelect label="Unidade" value={unit} onChange={setUnit} options={['kg','ton','g','m³','un'].map(v=>({value:v,label:v}))} />
   <div><Label htmlFor="out-treatment">Tratamento no destino</Label><Input id="out-treatment" value={treatment} onChange={e=>setTreatment(e.target.value)} /></div>

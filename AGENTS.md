@@ -11,3 +11,4 @@
 - Parse Excel detail rows rather than subtotals or pallet tare, preserve missing dates/FERs as incomplete internal records, and require a mapped preview before import.
 - Apply the selected residue topic list only in MTR analytics, matching the residue rather than broad categories; keep the unfiltered ledger available in Saídas.
 - Generate movement reports from the shared authenticated BI query, separating official completed MTRs from active internal destination records; export the same filtered rows and summaries shown on screen.
+- Package Android through Capacitor as a native shell of the published web app, using the same hosted URL, authentication and Cloud data; browser code must not depend on native APIs.

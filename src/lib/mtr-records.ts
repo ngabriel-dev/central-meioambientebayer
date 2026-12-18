@@ -30,6 +30,13 @@ export function uniqueMovements(rows: AnalysisRow[]) {
 export function validMTRs(rows: AnalysisRow[]) {
   return uniqueMovements(rows.filter((r) => r.status === "Recebido" && !!mtrNumber(r) && !!r.date));
 }
+export function effectiveRecords(rows: AnalysisRow[]) {
+  return rows.filter((r) => {
+    if (r.status === "Cancelado") return false;
+    if (mtrNumber(r)) return r.status === "Recebido" && !!r.date;
+    return r.status === "Salvo (não emitido)" || r.status === "Recebido";
+  });
+}
 export function mtrCount(rows: AnalysisRow[]) {
   return new Set(rows.map(mtrNumber).filter(Boolean)).size;
 }

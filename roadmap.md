@@ -14,3 +14,12 @@
 - [x] Salvar o último ajuste no Git.
 - [x] Adicionar escolha de Saídas MTR, Incineração e Coprocessamento em Relatórios, com filtros, resumos e Excel.
 - [x] Testar os cálculos e os três arquivos exportados, filtros persistidos, datas e celular; salvar no Git.
+
+# Atualização de controle e sincronização
+- [ ] Excluir MTRs canceladas e pendentes dos painéis/relatórios consolidados e manter consulta histórica.
+- [ ] Criar visão e edição de paletes sequenciais por destinação, com pesos e totais.
+- [ ] Aceitar Excel e CSV, atualizar registros existentes sem duplicar e registrar histórico de sincronização.
+- [ ] Adicionar Atualizar planilhas, Sincronizar dados, última sincronização e exportação atualizada.
+- [ ] Completar instalação móvel e preparar empacotamento Android com Capacitor.
+- [ ] Testar cálculos, sincronização, downloads, responsividade e salvar no Git.
+- [ ] Integração com Excel Online: conferir conexão Microsoft 365 e preparar sincronização da pasta de trabalho escolhida.

@@ -90,7 +90,7 @@ export function spreadsheetDate(v: unknown): string | null {
     : null;
 }
 export function readSheets(buffer: ArrayBuffer): ImportSheet[] {
-  const wb = XLSX.read(buffer, { type: "array" });
+  const wb = XLSX.read(buffer, { type: "array", codepage: 65001 });
   return wb.SheetNames.map((name) => {
     const cells = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name], {
       header: 1,

@@ -8,3 +8,23 @@ test('invalid weights and impossible dates are rejected',()=>{const s=readSheets
 test('kilogram decimal formats and date-only values stay correct',()=>{expect(spreadsheetNumber('7,5')).toBe(7.5);expect(spreadsheetNumber(680)).toBe(680);expect(spreadsheetDate('14/07/2026')).toBe('2026-07-14');expect(spreadsheetDate('31/02/2026')).toBeNull();});
 
 test('merged columns preserve six units and physical state without treating numeric noise as residue',()=>{const s=readSheets(workbook())[0]!;const p=previewImport(s,autoMapping(s),'arquivo.xlsx');expect(p.accepted[0]?.row.unidades).toBe(6);expect(p.accepted[0]?.row.detalhes['estado_fisico']).toBe('SÓLIDO');});
+
+test('CSV synchronization updates the exported ID without creating another record',()=>{
+ const id='12345678-1234-4234-8234-123456789abc';
+ const csv=`ID do registro,Data,FER,Tipo de resíduo,Peso (kg),Palete,Situação\n${id},2026-07-14,8221,Produto químico,8.5,2,Salvo (não emitido)`;
+ const sheet=readSheets(new TextEncoder().encode(csv).buffer)[0]!;
+ const mapping=autoMapping(sheet);
+ const first=previewImport(sheet,mapping,'atualizacao.csv');
+ expect(first.errors[0]?.error).toContain('ID não encontrado');
+ const base=readSheets(workbook())[0]!;
+ const original=previewImport(base,autoMapping(base),'original.xlsx').accepted[0]!.row;
+ const existing={...original,id,data:'2026-07-14',residuo:'Produto químico',peso_kg:7.5,detalhes:{pallet:'2'}};
+ const preview=previewImport(sheet,mapping,'atualizacao.csv',[existing]);
+ expect(preview.accepted.length).toBe(1);
+ expect(preview.accepted[0]?.row.id).toBe(id);
+ expect(preview.accepted[0]?.row.peso_kg).toBe(8.5);
+ expect(preview.accepted[0]?.warnings).toContain('Atualiza o registro existente pelo ID');
+ const unchanged=previewImport(sheet,mapping,'atualizacao.csv',preview.accepted.map(a=>a.row));
+ expect(unchanged.accepted.length).toBe(0);
+ expect(unchanged.ignored).toBe(1);
+});

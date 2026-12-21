@@ -16,10 +16,12 @@
 - [x] Testar os cálculos e os três arquivos exportados, filtros persistidos, datas e celular; salvar no Git.
 
 # Atualização de controle e sincronização
-- [ ] Excluir MTRs canceladas e pendentes dos painéis/relatórios consolidados e manter consulta histórica.
-- [ ] Criar visão e edição de paletes sequenciais por destinação, com pesos e totais.
-- [ ] Aceitar Excel e CSV, atualizar registros existentes sem duplicar e registrar histórico de sincronização.
-- [ ] Adicionar Atualizar planilhas, Sincronizar dados, última sincronização e exportação atualizada.
-- [ ] Completar instalação móvel e preparar empacotamento Android com Capacitor.
+- [x] Excluir MTRs canceladas e pendentes dos painéis/relatórios consolidados e manter consulta histórica.
+- [x] Criar visão e edição de paletes sequenciais por destinação, com pesos e totais.
+- [x] Aceitar Excel e CSV, atualizar registros existentes sem duplicar e registrar histórico de sincronização.
+- [x] Adicionar Atualizar planilhas, Sincronizar dados, última sincronização e exportação atualizada.
+- [x] Completar preparação móvel e gerar APK Android de teste com Capacitor; assinatura verificada.
 - [ ] Testar cálculos, sincronização, downloads, responsividade e salvar no Git.
 - [ ] Integração com Excel Online: conferir conexão Microsoft 365 e preparar sincronização da pasta de trabalho escolhida.
+- [ ] Publicar atualização no Lovable; alerta existente de acesso às fotos permanece em revisão com o usuário.
+- [ ] Validar APK em aparelho físico e preparar AAB para Play Store: aguarda aparelho e assinatura/conta do proprietário.

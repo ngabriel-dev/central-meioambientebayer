@@ -15,7 +15,7 @@ import { Settings } from "@/components/Settings";
 import { SaidasTab } from "@/components/SaidasTab";
 import { AnalyticsTab } from "@/components/AnalyticsTab";
 import { fetchCollections, type Collection } from "@/lib/collections";
-import { Scale, LogOut, ShieldCheck, Eye } from "lucide-react";
+import { LogOut, ShieldCheck, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { useRole } from "@/hooks/use-role";
 import { useBIRealtime } from "@/hooks/use-bi-realtime";
@@ -82,9 +82,13 @@ function Index() {
       <header className="border-b bg-card">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary text-primary-foreground">
-              <Scale className="w-5 h-5" />
-            </div>
+            <img
+              src="/icon-192.png"
+              alt="Logo Meio Ambiente"
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 rounded-lg object-cover"
+            />
             <div>
               <h1 className="font-semibold">Registro de Coletas</h1>
               <div className="flex flex-wrap items-center gap-2">

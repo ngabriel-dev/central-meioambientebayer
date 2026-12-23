@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Scale } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -60,9 +59,13 @@ function AuthPage() {
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "var(--gradient-hero)" }}>
       <Card className="w-full max-w-md p-8" style={{ boxShadow: "var(--shadow-soft)" }}>
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 rounded-lg bg-primary text-primary-foreground">
-            <Scale className="w-6 h-6" />
-          </div>
+          <img
+            src="/icon-192.png"
+            alt="Logo Meio Ambiente"
+            width={48}
+            height={48}
+            className="h-12 w-12 shrink-0 rounded-lg object-cover"
+          />
           <div>
             <h1 className="text-xl font-semibold">Registro de Coletas</h1>
             <p className="text-sm text-muted-foreground">Pesos diários, semanais e mensais</p>

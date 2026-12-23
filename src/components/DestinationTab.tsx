@@ -17,7 +17,7 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Card } from "./ui/card";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
-import { BISelect, num } from "./BIControls";
+import { num } from "./BIControls";
 import { formatDateBR } from "@/lib/format-date";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { toast } from "sonner";
@@ -30,17 +30,10 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
   const [importOpen, setImportOpen] = useState(false);
   const [form, setForm] = useState<AnalysisRow | "new" | null>(null);
   const [backupsOpen, setBackupsOpen] = useState(false);
-  const [status, setStatus] = useState("efetivadas");
   const title = treatment === "incineracao" ? "Incineração" : "Coprocessamento";
   const all = query.data?.sources[treatment] ?? [];
   const historyRows = filterMovements(all, filters.month, filters.year, search, filters.destination);
-  const rows = status === "efetivadas"
-    ? effectiveRecords(historyRows)
-    : status === "canceladas"
-      ? historyRows.filter((row) => row.status === "Cancelado")
-      : status === "pendentes"
-        ? historyRows.filter((row) => String(row.raw["mtr"] ?? "").trim() && row.status !== "Recebido" && row.status !== "Cancelado")
-        : historyRows;
+  const rows = effectiveRecords(historyRows);
   const charts = aggregate(rows, "mes", "peso");
   const refresh = async () => {
     await Promise.all([
@@ -138,7 +131,7 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
       </div>
       <p className="text-sm text-muted-foreground">
         FERs internos e MTRs oficiais são consultados separadamente. Os pesos abaixo são dos
-        registros desta destinação; só MTRs recebidos entram nas saídas gerais. Canceladas e pendentes ficam preservadas no histórico.
+        registros desta destinação; só MTRs recebidos entram nas saídas gerais.
       </p>
       <p className="text-xs text-muted-foreground" data-testid="last-sync">
         {syncHistory.data?.[0]
@@ -146,19 +139,6 @@ export function DestinationTab({ treatment, canEdit }: { treatment: Treatment; c
           : "Nenhuma sincronização registrada nesta nova estrutura."}
       </p>
       <MTRFilters rows={all} filters={filters} />
-      <div className="max-w-sm">
-        <BISelect
-          label="Situação dos registros"
-          value={status}
-          onChange={setStatus}
-          options={[
-            { value: "efetivadas", label: "Efetivadas (padrão)" },
-            { value: "canceladas", label: "Canceladas — histórico" },
-            { value: "pendentes", label: "MTRs pendentes — histórico" },
-            { value: "todas", label: "Todo o histórico" },
-          ]}
-        />
-      </div>
       <div>
         <Label htmlFor="treatment-search">Buscar FER, MTR, resíduo ou período (AAAA-MM)</Label>
         <Input id="treatment-search" value={search} onChange={(e) => setSearch(e.target.value)} />

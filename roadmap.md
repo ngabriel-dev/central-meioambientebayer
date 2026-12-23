@@ -21,7 +21,8 @@
 - [x] Aceitar Excel e CSV, atualizar registros existentes sem duplicar e registrar histórico de sincronização.
 - [x] Adicionar Atualizar planilhas, Sincronizar dados, última sincronização e exportação atualizada.
 - [x] Completar preparação móvel e gerar APK Android de teste com Capacitor; assinatura verificada.
-- [ ] Testar cálculos, sincronização, downloads, responsividade e salvar no Git.
-- [ ] Integração com Excel Online: conferir conexão Microsoft 365 e preparar sincronização da pasta de trabalho escolhida.
+- [x] Testar cálculos, sincronização, downloads e responsividade; corrigir acentos em CSV e salvar no Git.
+- [x] Retirar da Central de Análises as opções de exibição de MTRs pendentes e canceladas, sem apagar os registros.
+- [ ] Integração OneDrive: aguarda o cadastro e a vinculação do aplicativo Microsoft Entra ID; o formulário de conexão não foi concluído.
 - [ ] Publicar atualização no Lovable; alerta existente de acesso às fotos permanece em revisão com o usuário.
 - [ ] Validar APK em aparelho físico e preparar AAB para Play Store: aguarda aparelho e assinatura/conta do proprietário.
